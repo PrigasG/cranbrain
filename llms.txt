@@ -1,0 +1,221 @@
+# cranbrain
+
+[![R-CMD-check](https://github.com/PrigasG/cranbrain/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/PrigasG/cranbrain/actions/workflows/R-CMD-check.yaml)
+
+`cranbrain` is a local, transparent preflight checker for R packages. It
+turns guidance from the [CRAN
+Cookbook](https://contributor.r-project.org/cran-cookbook/), the [CRAN
+Repository
+Policy](https://cran.r-project.org/web/packages/policies.html), and
+[Writing R
+Extensions](https://cran.r-project.org/doc/manuals/R-exts.html) into
+evidence-based findings before you submit a package.
+
+It is designed to complement—not replace—`R CMD check`, win-builder,
+R-hub, spelling review, and the CRAN policies.
+
+## Simple user flow
+
+1.  Build your package tarball.
+2.  Run `cranbrain` on the source directory or tarball.
+3.  Fix errors and investigate warnings.
+4.  Confirm review/checklist items; record accepted findings in
+    `.cranbrain`.
+5.  Run the formal `R CMD check --as-cran`.
+6.  Submit only when every remaining item is understood.
+
+``` r
+
+# Fast source-directory preflight while developing
+report <- cranbrain::cran_check(".", include_checklist = TRUE)
+report
+
+# Full background check of a built tarball
+job <- cranbrain::cran_start_check("mypackage_0.1.0.tar.gz")
+cranbrain::cran_poll_check(job)
+result <- cranbrain::cran_collect_check(job, wait = TRUE)
+result$formal_status
+```
+
+`cranbrain` is a checker and preflight assistant. It does not certify a
+package, replace CRAN, or make submission decisions for you.
+
+## Reports
+
+``` r
+
+report <- cranbrain::cran_check("path/to/package", include_checklist = TRUE)
+report
+
+cranbrain::write_cran_report(report, "cranbrain-report.md")   # Markdown
+cranbrain::write_cran_report(report, "cranbrain-report.json") # JSON, schema v1
+```
+
+Every finding includes:
+
+- a stable rule ID with an authority prefix (`CB-` CRAN Cookbook, `POL-`
+  CRAN Repository Policy, `WRE-` Writing R Extensions);
+- severity and checking mode;
+- file, line, and matching evidence where available;
+- an explanation, a suggested fix, and dismissal guidance;
+- a link to the source of the rule.
+
+Finding language reflects confidence:
+
+- **Error**: a likely problem that generally needs a fix.
+- **Warning**: an issue that deserves attention and may need a change.
+- **Review**: inspect the context; no change is required when the use is
+  safe and intentional.
+- **Checklist**: confirm the item manually; it is not evidence of a
+  defect.
+
+## Suppressing reviewed findings
+
+Record decisions once in a `.cranbrain` file (DCF format) at the package
+root, with a required reason:
+
+    Rule: CB-CODE-007
+    File: tests/testthat/*
+    Reason: Mock counters target variables defined in the same test block.
+
+    Rule: CB-CODE-003
+    File: R/geocode-report.R
+    Evidence: cat(title
+    Reason: Output belongs to print.locatr_report(), a display-only method.
+    Expires: 2027-01-01
+
+Matching uses rule ID, an optional file glob, and optional
+whitespace-normalized evidence—never line numbers, which change with
+every edit. Suppressed findings stay in the report (marked, hidden from
+the default printout) so dismissals remain auditable, and suppressions
+that no longer match anything are reported as stale. Add `^\.cranbrain$`
+to `.Rbuildignore`.
+
+## Continuous integration
+
+``` r
+
+cranbrain::cran_check_ci(fail_on = "error", annotations = "github")
+```
+
+Prints a summary, emits GitHub Actions annotations so findings appear
+inline on pull requests, and signals a classed error when the threshold
+is reached, giving `Rscript` a non-zero exit status. A minimal workflow
+step:
+
+``` yaml
+- name: cranbrain preflight
+  run: Rscript -e 'cranbrain::cran_check_ci(fail_on = "error", annotations = "github")'
+```
+
+## Background checking with a live log
+
+The full tarball workflow (extract or build, knowledge checks,
+`R CMD check --as-cran`) can run in a background process:
+
+``` r
+
+handle <- cranbrain::cran_start_check("mypackage_0.1.0.tar.gz")
+cranbrain::cran_poll_check(handle)    # status, phase, elapsed, live log tail
+cranbrain::cran_cancel_check(handle)  # kills the process tree
+result <- cranbrain::cran_collect_check(handle, wait = TRUE)
+```
+
+## Shiny app
+
+``` r
+
+cranbrain::run_cranbrain_app()  # requires the suggested shiny and callr
+```
+
+The app accepts an uploaded `.tar.gz` (up to 200 MB), a local tarball
+path, or a package source directory (built in the background first).
+Checks run asynchronously with a live `R CMD check` log and a cancel
+button. Findings are grouped by rule with expandable evidence, colored
+severities, links to each rule’s source, and a separate section for
+suppressed findings. Reports download as Markdown or JSON. Formal
+checking executes package code, so only check sources you trust.
+
+## Knowledge base
+
+Use
+[`cranbrain::cran_rules()`](https://prigasg.github.io/cranbrain/reference/cran_rules.md)
+to inspect the registry: CRAN Cookbook guidance (General, Documentation,
+Code, and DESCRIPTION issues) plus policy-backed rules such as graceful
+failure for internet resources, startup messages via
+[`packageStartupMessage()`](https://rdrr.io/r/base/message.html), and
+[`library()`](https://rdrr.io/r/base/library.html)/[`require()`](https://rdrr.io/r/base/library.html)
+inside package functions. Rules marked `checklist` are knowledge that
+still needs human judgment. Rules marked `heuristic` intentionally ask
+for review because static text matching cannot prove whether surrounding
+code is safe.
+
+## How cranbrain differs from other check tools
+
+`goodpractice`, `checkhelper`, `riskmetric`, and `urlchecker` are all
+worth running; cranbrain’s niche is different. It cites the
+reviewer-facing guidance behind every finding, shows the exact evidence
+it matched, states explicitly whether a finding may be dismissed and
+why, and lets you record that dismissal once, with a reason, in a
+reviewable file. The stable rule registry
+([`cran_rules()`](https://prigasg.github.io/cranbrain/reference/cran_rules.md))
+makes new rules easy to contribute—see
+[CONTRIBUTING.md](https://prigasg.github.io/cranbrain/CONTRIBUTING.md).
+
+## Hosted app
+
+The repository includes deployment files for Posit Connect Cloud
+(`app.R` and `manifest.json`) and a Dockerfile suitable for a Hugging
+Face Docker Space on port 7860.
+
+Hosted instances do not install dependencies required by arbitrary
+uploaded packages. Knowledge checks work normally, but a formal
+`R CMD check` may report dependencies that are not already present in
+the host image. Run the package locally for the authoritative check in
+its intended development environment.
+
+## Important limitations
+
+Static checks can produce false positives and cannot certify CRAN
+acceptance. Always inspect the evidence and run the official package
+checks. The source directory size is only a pre-build estimate; CRAN
+applies size guidance to the built source tarball.
+
+# Package index
+
+## Check packages
+
+- [`cran_check()`](https://prigasg.github.io/cranbrain/reference/cran_check.md)
+  [`print(`*`<cranbrain_report>`*`)`](https://prigasg.github.io/cranbrain/reference/cran_check.md)
+  : Run knowledge-based CRAN preflight checks
+- [`cran_check_tarball()`](https://prigasg.github.io/cranbrain/reference/cran_check_tarball.md)
+  : Check an R package source tarball
+- [`cran_start_check()`](https://prigasg.github.io/cranbrain/reference/cran_start_check.md)
+  [`cran_poll_check()`](https://prigasg.github.io/cranbrain/reference/cran_start_check.md)
+  [`cran_cancel_check()`](https://prigasg.github.io/cranbrain/reference/cran_start_check.md)
+  [`cran_collect_check()`](https://prigasg.github.io/cranbrain/reference/cran_start_check.md)
+  [`print(`*`<cranbrain_async_check>`*`)`](https://prigasg.github.io/cranbrain/reference/cran_start_check.md)
+  : Run a package check in a background process
+- [`cran_check_ci()`](https://prigasg.github.io/cranbrain/reference/cran_check_ci.md)
+  : Run cranbrain as a continuous integration gate
+
+## Reports and decisions
+
+- [`write_cran_report()`](https://prigasg.github.io/cranbrain/reference/write_cran_report.md)
+  : Write a CRAN preflight report
+- [`cran_suppressions()`](https://prigasg.github.io/cranbrain/reference/cran_suppressions.md)
+  : Read a cranbrain suppression file
+- [`cran_rules()`](https://prigasg.github.io/cranbrain/reference/cran_rules.md)
+  : List the rules known to cranbrain
+
+## Shiny app
+
+- [`run_cranbrain_app()`](https://prigasg.github.io/cranbrain/reference/run_cranbrain_app.md)
+  : Launch the cranbrain Shiny app
+
+# Articles
+
+### Workflow
+
+- [Preparing a package for CRAN with
+  cranbrain](https://prigasg.github.io/cranbrain/articles/cranbrain.md):
