@@ -1,0 +1,16 @@
+.git
+.github
+.Rproj.user
+check-*
+*.Rcheck
+*.tar.gz
+docs
+tests
+vignettes
+man
+Dockerfile
+.dockerignore
+docker-run.R
+deploy
+cran-comments.md
+cranbrain.Rproj

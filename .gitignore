@@ -1,0 +1,13 @@
+.Rproj.user
+.Rhistory
+.RData
+.httr-oauth
+.DS_Store
+.quarto
+docs
+check-*
+*.Rcheck
+*.tar.gz
+*-cranbrain-report.md
+*-cranbrain-report.json
+cranbrain-report.*

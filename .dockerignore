@@ -1,0 +1,11 @@
+.git
+.github
+.Rproj.user
+check-*
+*.Rcheck
+*.tar.gz
+docs
+tests
+vignettes
+cran-comments.md
+cranbrain.Rproj

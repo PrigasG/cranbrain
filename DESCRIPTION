@@ -1,0 +1,33 @@
+Package: cranbrain
+Title: Knowledge-Based Preflight Checks for CRAN Submissions
+Version: 0.0.1
+Authors@R: 
+    person("George", "Arthur", email = "prigasgenthian48@gmail.com",
+           role = c("aut", "cre"))
+Description: Runs transparent, knowledge-based checks for common issues found
+    during CRAN package review. Rules are derived from the CRAN Cookbook and
+    return evidence, source locations, explanations, and suggested fixes before
+    a package is submitted. The package complements 'R CMD check' and links
+    findings to their source guidance
+    <https://contributor.r-project.org/cran-cookbook/>.
+License: MIT + file LICENSE
+URL: https://github.com/PrigasG/cranbrain, https://prigasg.github.io/cranbrain/
+BugReports: https://github.com/PrigasG/cranbrain/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Imports:
+    tools,
+    utils
+Suggests:
+    callr,
+    jsonlite,
+    knitr,
+    pkgload,
+    rmarkdown,
+    shiny,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/Needs/website: pkgdown
+Config/Needs/deploy: callr, pkgload, shiny

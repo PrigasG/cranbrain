@@ -1,0 +1,38 @@
+url: https://prigasg.github.io/cranbrain/
+template:
+  bootstrap: 5
+home:
+  title: cranbrain
+  description: Evidence-based CRAN preflight checks for R packages.
+navbar:
+  structure:
+    left:
+    - intro
+    - reference
+    - articles
+    - news
+    right:
+    - search
+    - github
+  components:
+    github:
+      icon: fab fa-github
+      href: https://github.com/PrigasG/cranbrain
+      aria-label: GitHub
+reference:
+- title: Check packages
+  contents:
+  - cran_check
+  - cran_check_tarball
+  - cran_start_check
+  - cran_check_ci
+- title: Reports and decisions
+  contents:
+  - write_cran_report
+  - cran_suppressions
+  - cran_rules
+- title: Shiny app
+  contents: run_cranbrain_app
+articles:
+- title: Workflow
+  contents: cranbrain
