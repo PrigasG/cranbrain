@@ -4,12 +4,14 @@ distinguishes automated checks, heuristic review flags, and checklist-only
 guidance. The authority column records where each rule comes from:
 "cookbook" for the CRAN Cookbook, "cran-policy" for the CRAN Repository
 Policy, and "wre" for Writing R Extensions. Rule IDs are stable and carry
-a matching prefix (CB-, POL-, WRE-).'><meta property="og:description" content='Returns the rule registry used by cran_check(). The mode column
+a matching prefix (CB-, POL-, WRE-). last_verified records the date
+on which the packaged interpretation was last compared with its authority.'><meta property="og:description" content='Returns the rule registry used by cran_check(). The mode column
 distinguishes automated checks, heuristic review flags, and checklist-only
 guidance. The authority column records where each rule comes from:
 "cookbook" for the CRAN Cookbook, "cran-policy" for the CRAN Repository
 Policy, and "wre" for Writing R Extensions. Rule IDs are stable and carry
-a matching prefix (CB-, POL-, WRE-).'></head><body>
+a matching prefix (CB-, POL-, WRE-). last_verified records the date
+on which the packaged interpretation was last compared with its authority.'></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +19,7 @@ a matching prefix (CB-, POL-, WRE-).'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">cranbrain</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,6 +30,7 @@ a matching prefix (CB-, POL-, WRE-).'></head><body>
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/cranbrain.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/PrigasG/cranbrain" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
@@ -50,7 +53,8 @@ distinguishes automated checks, heuristic review flags, and checklist-only
 guidance. The <code>authority</code> column records where each rule comes from:
 <code>"cookbook"</code> for the CRAN Cookbook, <code>"cran-policy"</code> for the CRAN Repository
 Policy, and <code>"wre"</code> for Writing R Extensions. Rule IDs are stable and carry
-a matching prefix (<code>CB-</code>, <code>POL-</code>, <code>WRE-</code>).</p>
+a matching prefix (<code>CB-</code>, <code>POL-</code>, <code>WRE-</code>). <code>last_verified</code> records the date
+on which the packaged interpretation was last compared with its authority.</p>
     </div>
 
     <div class="section level2">
@@ -61,8 +65,8 @@ a matching prefix (<code>CB-</code>, <code>POL-</code>, <code>WRE-</code>).</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per rule and columns describing its ID,
-category, severity, checking mode, authority, source, and recommended
-action.</p>
+category, severity, checking mode, authority, source, verification date,
+and recommended action.</p>
     </div>
 
     <div class="section level2">
@@ -70,30 +74,53 @@ action.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu">cran_rules</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">rules</span>, <span class="va">authority</span> <span class="op">!=</span> <span class="st">"cookbook"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              id category</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24  POL-NET-001  network</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25 POL-CODE-001     code</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26 WRE-CODE-001     code</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 WRE-CODE-002     code</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25  POL-NET-001  network</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26 POL-CODE-001     code</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27 WRE-CODE-001     code</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 WRE-CODE-002     code</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30  POL-NET-002  network</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31  POL-NET-003  network</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32 WRE-CODE-003     code</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                          title severity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24     Fail gracefully when internet resources are unavailable   review</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25     Restore environment variables changed with Sys.setenv()   review</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26        Use packageStartupMessage() in .onLoad and .onAttach  warning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 Do not call library() or require() inside package functions  warning</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25     Fail gracefully when internet resources are unavailable   review</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26     Restore environment variables changed with Sys.setenv()   review</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27        Use packageStartupMessage() in .onLoad and .onAttach  warning</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 Do not call library() or require() inside package functions  warning</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30          Download software and data over secure connections  warning</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31                     Prefer https:// for documentation links   review</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32             Avoid hard-coded absolute paths in package code   review</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         mode   authority</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24 heuristic cran-policy</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25 heuristic cran-policy</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26 automated         wre</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26 heuristic cran-policy</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 27 automated         wre</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24                 https://cran.r-project.org/web/packages/policies.html</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25                 https://cran.r-project.org/web/packages/policies.html</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26         https://cran.r-project.org/doc/manuals/R-exts.html#Load-hooks</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 https://cran.r-project.org/doc/manuals/R-exts.html#Suggested-packages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 automated         wre</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30 automated cran-policy</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 heuristic cran-policy</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32 heuristic         wre</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25        https://cran.r-project.org/web/packages/policies.html#Source-packages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26        https://cran.r-project.org/web/packages/policies.html#Source-packages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27                https://cran.r-project.org/doc/manuals/R-exts.html#Load-hooks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28        https://cran.r-project.org/doc/manuals/R-exts.html#Suggested-packages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30        https://cran.r-project.org/web/packages/policies.html#Source-packages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31        https://cran.r-project.org/web/packages/policies.html#Source-packages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32 https://cran.r-project.org/doc/manuals/R-exts.html#Writing-portable-packages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    last_verified</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25    2026-07-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26    2026-07-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27    2026-07-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28    2026-07-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30    2026-07-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31    2026-07-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32    2026-07-27</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                        fix</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24 Wrap internet access so functions, examples, tests, and vignettes degrade with an informative message (not an error or check failure) when the resource is unavailable.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25                                                       Restore the previous value with on.exit() or withr::local_envvar(); do not leave the user's environment modified.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26                                   Replace cat(), print(), writeLines(), or message() in startup hooks with packageStartupMessage() so startup output can be suppressed.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27                  Declare hard dependencies in Imports and use requireNamespace() for optional ones; library()/require() inside functions alters the user's search path.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25 Wrap internet access so functions, examples, tests, and vignettes degrade with an informative message (not an error or check failure) when the resource is unavailable.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26                                                       Restore the previous value with on.exit() or withr::local_envvar(); do not leave the user's environment modified.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27                                   Replace cat(), print(), writeLines(), or message() in startup hooks with packageStartupMessage() so startup output can be suppressed.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28                  Declare hard dependencies in Imports and use requireNamespace() for optional ones; library()/require() inside functions alters the user's search path.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30                                        Use https:// (or another secure mechanism) for downloads; CRAN policy requires secure download mechanisms for software and data.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 Switch http:// links in DESCRIPTION, Rd files, README, and vignettes to https:// where the site supports it; plain-http links draw reviewer attention and may redirect.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32                        Replace absolute or user-specific paths with system.file(), tempdir(), tools::R_user_dir(), or a user-supplied argument so the code is portable.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -3,11 +3,13 @@
 continuous integration artifacts. The JSON output uses a stable
 schema_version and includes each finding's dismissal guidance and
 suppression disposition, so downstream tooling can distinguish active
-findings from reviewed ones."><meta property="og:description" content="Writes a Markdown or JSON report suitable for local review or inclusion in
+findings from reviewed ones. The packaged JSON Schema is available from
+system.file(&quot;schema&quot;, &quot;cranbrain-report-v2.schema.json&quot;, package = &quot;cranbrain&quot;)."><meta property="og:description" content="Writes a Markdown or JSON report suitable for local review or inclusion in
 continuous integration artifacts. The JSON output uses a stable
 schema_version and includes each finding's dismissal guidance and
 suppression disposition, so downstream tooling can distinguish active
-findings from reviewed ones."></head><body>
+findings from reviewed ones. The packaged JSON Schema is available from
+system.file(&quot;schema&quot;, &quot;cranbrain-report-v2.schema.json&quot;, package = &quot;cranbrain&quot;)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +17,7 @@ findings from reviewed ones."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">cranbrain</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +28,7 @@ findings from reviewed ones."></head><body>
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/cranbrain.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/PrigasG/cranbrain" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
@@ -47,7 +50,8 @@ findings from reviewed ones."></head><body>
 continuous integration artifacts. The JSON output uses a stable
 <code>schema_version</code> and includes each finding's dismissal guidance and
 suppression disposition, so downstream tooling can distinguish active
-findings from reviewed ones.</p>
+findings from reviewed ones. The packaged JSON Schema is available from
+<code>system.file("schema", "cranbrain-report-v2.schema.json", package = "cranbrain")</code>.</p>
     </div>
 
     <div class="section level2">

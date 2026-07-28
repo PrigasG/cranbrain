@@ -13,7 +13,7 @@ tarball you trust."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">cranbrain</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,7 @@ tarball you trust."></head><body>
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/cranbrain.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/PrigasG/cranbrain" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
@@ -55,7 +56,8 @@ tarball you trust.</p>
 <span>  as_cran <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  include_checklist <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  workspace <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  suppressions_from <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -90,6 +92,15 @@ Used by the asynchronous backend; most callers should leave it <code>NULL</code>
 <dd><p>Optional function called with a single phase string
 (<code>"extracting"</code>, <code>"knowledge"</code>, <code>"formal"</code>, <code>"done"</code>) as the check
 advances. Used by the asynchronous backend.</p></dd>
+
+
+<dt id="arg-suppressions-from">suppressions_from<a class="anchor" aria-label="anchor" href="#arg-suppressions-from"></a></dt>
+<dd><p>Where to find a <code>.cranbrain</code> suppression file for
+the knowledge checks, since the file is normally <code>.Rbuildignore</code>d and
+therefore absent from the tarball. Accepts a <code>.cranbrain</code> file path or a
+directory containing one. The default, <code>NULL</code>, looks for a <code>.cranbrain</code>
+file next to the tarball. A suppression file already inside the tarball
+is never overridden.</p></dd>
 
 </dl></div>
     <div class="section level2">

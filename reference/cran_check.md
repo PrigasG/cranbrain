@@ -42,7 +42,8 @@ print(x, ...)
 ## Value
 
 A `cranbrain_report` data frame. Each row contains a rule ID, severity,
-source location, evidence, explanation, suggested fix, and source URL.
+source location, evidence, explanation, suggested fix, source URL, and
+the date on which the rule was last verified.
 
 `x`, invisibly.
 
@@ -69,14 +70,16 @@ print(report)
 #> cranbrain preflight: demo 0.0.1 
 #> 2 findings: 0 error, 1 warning, 1 review, 0 checklist
 #> 
-#> [WARNING] CB-DESC-003 DESCRIPTION
+#> [WARNING] CB-DESC-003
 #>   License references a file, but LICENSE/LICENCE is missing.
+#>     DESCRIPTION  MIT + file LICENSE
 #>   Can dismiss: Only if verified
 #>   Reason: Review the evidence before deciding whether a change is necessary.
 #>   Recommended action: Use '+ file LICENSE' only when the license template or additional restrictions require the file.
 #> 
-#> [REVIEW] CB-CODE-003 R/f.R:1
+#> [REVIEW] CB-CODE-003
 #>   Review whether this console output is suppressible or belongs in a print/summary/interactive method.
+#>     R/f.R:1  f <- function() print('hi')
 #>   Can dismiss: Only if verified
 #>   Reason: Static analysis cannot prove whether this context is safe.
 #>   Review guidance: Return an object, use message()/warning()/stop(), or add a verbose argument.

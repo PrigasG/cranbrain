@@ -19,7 +19,8 @@ cran_start_check(
   target,
   formal = TRUE,
   as_cran = TRUE,
-  include_checklist = TRUE
+  include_checklist = TRUE,
+  suppressions_from = NULL
 )
 
 cran_poll_check(handle, log_lines = 50L)
@@ -51,6 +52,15 @@ print(x, ...)
 - include_checklist:
 
   Include manual checklist items in the knowledge report.
+
+- suppressions_from:
+
+  Where to find a `.cranbrain` suppression file for the knowledge
+  checks, since the file is normally `.Rbuildignore`d and therefore
+  absent from the tarball. Accepts a `.cranbrain` file path or a
+  directory containing one. The default, `NULL`, looks for a
+  `.cranbrain` file next to the tarball. A suppression file already
+  inside the tarball is never overridden.
 
 - handle:
 

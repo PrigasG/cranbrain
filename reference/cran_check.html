@@ -11,7 +11,7 @@ and human review."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">cranbrain</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@ and human review."></head><body>
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/cranbrain.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/PrigasG/cranbrain" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
@@ -83,8 +84,8 @@ them.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>cranbrain_report</code> data frame. Each row contains a rule ID,
-severity, source location, evidence, explanation, suggested fix, and source
-URL.</p>
+severity, source location, evidence, explanation, suggested fix, source
+URL, and the date on which the rule was last verified.</p>
 <p><code>x</code>, invisibly.</p>
     </div>
 
@@ -110,14 +111,16 @@ URL.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> cranbrain preflight: demo 0.0.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 findings: 0 error, 1 warning, 1 review, 0 checklist</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] CB-DESC-003 DESCRIPTION</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [WARNING] CB-DESC-003</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   License references a file, but LICENSE/LICENCE is missing.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     DESCRIPTION  MIT + file LICENSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Can dismiss: Only if verified</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Reason: Review the evidence before deciding whether a change is necessary.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Recommended action: Use '+ file LICENSE' only when the license template or additional restrictions require the file.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [REVIEW] CB-CODE-003 R/f.R:1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [REVIEW] CB-CODE-003</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Review whether this console output is suppressible or belongs in a print/summary/interactive method.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     R/f.R:1  f &lt;- function() print('hi')</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Can dismiss: Only if verified</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Reason: Static analysis cannot prove whether this context is safe.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Review guidance: Return an object, use message()/warning()/stop(), or add a verbose argument.</span>

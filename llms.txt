@@ -14,6 +14,28 @@ evidence-based findings before you submit a package.
 It is designed to complement—not replace—`R CMD check`, win-builder,
 R-hub, spelling review, and the CRAN policies.
 
+This is a GitHub-hosted personal tool. It is not currently planned for
+CRAN release, does not certify acceptance, and intentionally stays
+focused on preflight checking.
+
+## Installation
+
+Install the development version from GitHub:
+
+``` r
+
+install.packages("pak")
+pak::pak("PrigasG/cranbrain")
+```
+
+The Shiny app and background checks use optional packages. Install them
+when needed:
+
+``` r
+
+install.packages(c("callr", "shiny"))
+```
+
 ## Simple user flow
 
 1.  Build your package tarball.
@@ -48,7 +70,7 @@ report <- cranbrain::cran_check("path/to/package", include_checklist = TRUE)
 report
 
 cranbrain::write_cran_report(report, "cranbrain-report.md")   # Markdown
-cranbrain::write_cran_report(report, "cranbrain-report.json") # JSON, schema v1
+cranbrain::write_cran_report(report, "cranbrain-report.json") # JSON, schema v2
 ```
 
 Every finding includes:
@@ -136,6 +158,12 @@ severities, links to each rule’s source, and a separate section for
 suppressed findings. Reports download as Markdown or JSON. Formal
 checking executes package code, so only check sources you trust.
 
+When run locally, the default upload allowance is 200 MB and formal
+`R CMD check` is available. Public hosted deployments are deliberately
+different: they accept tarballs up to 25 MB, run static knowledge checks
+only, hide server-local paths, reject oversized or link-bearing
+archives, and stop checks after two minutes.
+
 ## Knowledge base
 
 Use
@@ -149,6 +177,11 @@ inside package functions. Rules marked `checklist` are knowledge that
 still needs human judgment. Rules marked `heuristic` intentionally ask
 for review because static text matching cannot prove whether surrounding
 code is safe.
+
+Every rule links to the exact authoritative section and carries a
+`last_verified` date. The packaged coverage matrix is installed at
+`coverage/cran-cookbook.csv`, and JSON reports conform to the versioned
+schema at `schema/cranbrain-report-v2.schema.json`.
 
 ## How cranbrain differs from other check tools
 
@@ -169,10 +202,11 @@ The repository includes deployment files for Posit Connect Cloud
 Face Docker Space on port 7860.
 
 Hosted instances do not install dependencies required by arbitrary
-uploaded packages. Knowledge checks work normally, but a formal
-`R CMD check` may report dependencies that are not already present in
-the host image. Run the package locally for the authoritative check in
-its intended development environment.
+uploaded packages and never run their code. Formal checks and
+server-local paths are disabled in hosted mode. Uploaded files and
+temporary results are deleted when the Shiny session ends. Run cranbrain
+locally for a formal check in the package’s intended development
+environment.
 
 ## Important limitations
 

@@ -11,7 +11,7 @@ R CMD check in a cancellable background process with a live log."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">cranbrain</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@ R CMD check in a cancellable background process with a live log."></head><body>
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/cranbrain.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/PrigasG/cranbrain" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
@@ -46,7 +47,13 @@ tarball or directory, reviewing knowledge-based findings, and running
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">run_cranbrain_app</span><span class="op">(</span>max_upload_mb <span class="op">=</span> <span class="fl">200</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">run_cranbrain_app</span><span class="op">(</span></span>
+<span>  max_upload_mb <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  max_check_seconds <span class="op">=</span> <span class="cn">Inf</span>,</span>
+<span>  max_archive_entries <span class="op">=</span> <span class="fl">20000</span>,</span>
+<span>  max_extracted_mb <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -56,6 +63,20 @@ tarball or directory, reviewing knowledge-based findings, and running
 <dl><dt id="arg-max-upload-mb">max_upload_mb<a class="anchor" aria-label="anchor" href="#arg-max-upload-mb"></a></dt>
 <dd><p>Maximum Shiny upload size in megabytes. The previous
 <code>shiny.maxRequestSize</code> option is restored when the app exits.</p></dd>
+
+
+<dt id="arg-max-check-seconds">max_check_seconds<a class="anchor" aria-label="anchor" href="#arg-max-check-seconds"></a></dt>
+<dd><p>Maximum elapsed time for one hosted check. Use
+<code>Inf</code> for no automatic timeout.</p></dd>
+
+
+<dt id="arg-max-archive-entries">max_archive_entries<a class="anchor" aria-label="anchor" href="#arg-max-archive-entries"></a></dt>
+<dd><p>Maximum number of entries accepted in an
+uploaded source archive.</p></dd>
+
+
+<dt id="arg-max-extracted-mb">max_extracted_mb<a class="anchor" aria-label="anchor" href="#arg-max-extracted-mb"></a></dt>
+<dd><p>Maximum total extracted archive size in megabytes.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -69,7 +90,10 @@ launching a Shiny application.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Requires the suggested <span class="pkg">shiny</span> and <span class="pkg">callr</span> packages.</p>
+    <p>Requires the suggested <span class="pkg">shiny</span> and <span class="pkg">callr</span> packages.
+When <code>options(cranbrain.hosted = TRUE)</code> is set, the interface accepts
+uploaded tarballs for static knowledge checks only; formal checks and
+server-local paths are disabled.</p>
     </div>
 
     <div class="section level2">

@@ -8,7 +8,13 @@ log.
 ## Usage
 
 ``` r
-run_cranbrain_app(max_upload_mb = 200, ...)
+run_cranbrain_app(
+  max_upload_mb = 200,
+  max_check_seconds = Inf,
+  max_archive_entries = 20000,
+  max_extracted_mb = 1000,
+  ...
+)
 ```
 
 ## Arguments
@@ -17,6 +23,19 @@ run_cranbrain_app(max_upload_mb = 200, ...)
 
   Maximum Shiny upload size in megabytes. The previous
   `shiny.maxRequestSize` option is restored when the app exits.
+
+- max_check_seconds:
+
+  Maximum elapsed time for one hosted check. Use `Inf` for no automatic
+  timeout.
+
+- max_archive_entries:
+
+  Maximum number of entries accepted in an uploaded source archive.
+
+- max_extracted_mb:
+
+  Maximum total extracted archive size in megabytes.
 
 - ...:
 
@@ -30,7 +49,10 @@ a Shiny application.
 
 ## Details
 
-Requires the suggested shiny and callr packages.
+Requires the suggested shiny and callr packages. When
+`options(cranbrain.hosted = TRUE)` is set, the interface accepts
+uploaded tarballs for static knowledge checks only; formal checks and
+server-local paths are disabled.
 
 ## Examples
 

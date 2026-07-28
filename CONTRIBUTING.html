@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">cranbrain</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,6 +18,7 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="articles/cranbrain.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/PrigasG/cranbrain" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
@@ -41,13 +42,15 @@
 <ol style="list-style-type: decimal"><li>
 <strong>Find the authority.</strong> Every rule must cite public, reviewer-facing guidance: the CRAN Cookbook (<code>CB-</code>), the CRAN Repository Policy (<code>POL-</code>), or Writing R Extensions (<code>WRE-</code>). If you cannot link to the guidance, it is not a rule.</li>
 <li>
-<strong>Register it</strong> in <code>R/rules.R</code> with one <code>cb_rule()</code> entry: a stable ID with the right prefix, category, title, severity, mode, authority, source URL, and a fix written as advice to a maintainer.</li>
+<strong>Register it</strong> in <code>R/rules.R</code> with one <code>cb_rule()</code> entry: a stable ID with the right prefix, category, title, severity, mode, authority, source URL anchored to the exact section, verification date, and a fix written as advice to a maintainer.</li>
 <li>
 <strong>Choose severity and mode honestly.</strong> <code>automated</code>/<code>error</code> is reserved for patterns that are nearly always a problem. If static matching cannot prove the context is unsafe, the rule is <code>heuristic</code> with severity <code>review</code>. If it cannot be detected at all, it is a <code>checklist</code> rule and needs no detection code.</li>
 <li>
 <strong>Implement detection</strong> (not needed for checklist rules), usually one <code>cb_line_hits()</code> call in the matching <code>R/check-*.R</code> file. Strip literals with <code>strip_r_literals = TRUE</code> so strings and comments do not create false positives, and scope the file set carefully (<code>R/</code> only, tests only, and so on).</li>
 <li>
 <strong>Add tests</strong> covering at least one true positive and one legitimate usage that must NOT be flagged. The false-positive test matters more than the detection test.</li>
+<li>
+<strong>Update coverage</strong> in <code>inst/coverage/cran-cookbook.csv</code> when the rule maps to the CRAN Cookbook. The table must continue to cover every <code>CB-</code> rule.</li>
 </ol></div>
 <div class="section level2">
 <h2 id="ground-rules">Ground rules<a class="anchor" aria-label="anchor" href="#ground-rules"></a></h2>
@@ -55,6 +58,7 @@
 <li>Never overstate confidence: language, severity, and <code>can_dismiss</code> guidance must match what static analysis can actually know.</li>
 <li>Keep dependencies at zero for the core package. <code>shiny</code> and <code>callr</code> are optional (Suggests) and guarded at runtime.</li>
 <li>Run <code>devtools::document()</code>, <code>devtools::test()</code>, and <code>R CMD check --as-cran</code> before opening a pull request. Running <code>cranbrain::cran_check(".")</code> on cranbrain itself is encouraged and should come back clean or explained.</li>
+<li>When report JSON changes, update <code>inst/schema/cranbrain-report-v2.schema.json</code> or introduce a new schema version rather than silently changing the existing contract.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="reporting-problems">Reporting problems<a class="anchor" aria-label="anchor" href="#reporting-problems"></a></h2>

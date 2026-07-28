@@ -4,7 +4,8 @@ Writes a Markdown or JSON report suitable for local review or inclusion
 in continuous integration artifacts. The JSON output uses a stable
 `schema_version` and includes each finding's dismissal guidance and
 suppression disposition, so downstream tooling can distinguish active
-findings from reviewed ones.
+findings from reviewed ones. The packaged JSON Schema is available from
+`system.file("schema", "cranbrain-report-v2.schema.json", package = "cranbrain")`.
 
 ## Usage
 

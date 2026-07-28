@@ -15,7 +15,8 @@ cran_check_tarball(
   as_cran = TRUE,
   include_checklist = TRUE,
   workspace = NULL,
-  progress = NULL
+  progress = NULL,
+  suppressions_from = NULL
 )
 ```
 
@@ -48,6 +49,15 @@ cran_check_tarball(
   Optional function called with a single phase string (`"extracting"`,
   `"knowledge"`, `"formal"`, `"done"`) as the check advances. Used by
   the asynchronous backend.
+
+- suppressions_from:
+
+  Where to find a `.cranbrain` suppression file for the knowledge
+  checks, since the file is normally `.Rbuildignore`d and therefore
+  absent from the tarball. Accepts a `.cranbrain` file path or a
+  directory containing one. The default, `NULL`, looks for a
+  `.cranbrain` file next to the tarball. A suppression file already
+  inside the tarball is never overridden.
 
 ## Value
 

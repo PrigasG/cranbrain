@@ -19,8 +19,8 @@ cran_suppressions(path = ".")
 ## Value
 
 A data frame with one row per suppression and columns `rule`, `file`,
-`evidence`, `reason`, `expires`, and `active`. Returns a zero-row data
-frame when no suppression file exists.
+`evidence`, `reason`, `expires`, `expired`, and `active`. Returns a
+zero-row data frame when no suppression file exists.
 
 ## Details
 

@@ -12,7 +12,8 @@ designed so that adding one is a small, reviewable change.
     the guidance, it is not a rule.
 2.  **Register it** in `R/rules.R` with one `cb_rule()` entry: a stable
     ID with the right prefix, category, title, severity, mode,
-    authority, source URL, and a fix written as advice to a maintainer.
+    authority, source URL anchored to the exact section, verification
+    date, and a fix written as advice to a maintainer.
 3.  **Choose severity and mode honestly.** `automated`/`error` is
     reserved for patterns that are nearly always a problem. If static
     matching cannot prove the context is unsafe, the rule is `heuristic`
@@ -26,6 +27,9 @@ designed so that adding one is a small, reviewable change.
 5.  **Add tests** covering at least one true positive and one legitimate
     usage that must NOT be flagged. The false-positive test matters more
     than the detection test.
+6.  **Update coverage** in `inst/coverage/cran-cookbook.csv` when the
+    rule maps to the CRAN Cookbook. The table must continue to cover
+    every `CB-` rule.
 
 ## Ground rules
 
@@ -39,6 +43,9 @@ designed so that adding one is a small, reviewable change.
   `R CMD check --as-cran` before opening a pull request. Running
   `cranbrain::cran_check(".")` on cranbrain itself is encouraged and
   should come back clean or explained.
+- When report JSON changes, update
+  `inst/schema/cranbrain-report-v2.schema.json` or introduce a new
+  schema version rather than silently changing the existing contract.
 
 ## Reporting problems
 
