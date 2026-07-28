@@ -76,6 +76,29 @@ test_that("superassignment is a review flag rather than an error", {
   expect_match(finding$dismiss_reason, "defined earlier in the same test block")
 })
 
+test_that("print groups repeated findings for one rule", {
+  path <- make_package()
+  on.exit(unlink(path, recursive = TRUE), add = TRUE)
+  writeLines(
+    c(
+      "a <- function() print('one')",
+      "b <- function() print('two')",
+      "c <- function() print('three')",
+      "d <- function() print('four')",
+      "e <- function() print('five')"
+    ),
+    file.path(path, "R", "noisy.R")
+  )
+  report <- cran_check(path)
+  printed <- paste(capture.output(print(report)), collapse = "\n")
+  expect_match(printed, "CB-CODE-003 (5 locations)", fixed = TRUE)
+  expect_match(printed, "... and 2 more", fixed = TRUE)
+  expect_identical(
+    lengths(regmatches(printed, gregexpr("CB-CODE-003", printed))),
+    1L
+  )
+})
+
 test_that("legacy encoded source lines do not produce grep warnings", {
   path <- make_package()
   on.exit(unlink(path, recursive = TRUE), add = TRUE)
@@ -136,4 +159,44 @@ test_that("source tarballs can be checked without a formal check", {
   expect_identical(result$package, "examplepkg")
   expect_identical(result$formal_status, "Not run")
   expect_s3_class(result$knowledge, "cranbrain_report")
+})
+
+test_that("archive entry and extracted-size limits are enforced", {
+  path <- make_package()
+  tarball <- make_tarball(path)
+  on.exit(unlink(c(path, tarball), recursive = TRUE), add = TRUE)
+
+  old <- options(
+    cranbrain.max_archive_mb = 500,
+    cranbrain.max_archive_entries = 1,
+    cranbrain.max_extracted_mb = 1000
+  )
+  on.exit(options(old), add = TRUE)
+
+  expect_error(
+    cran_check_tarball(tarball, formal = FALSE),
+    "configured limit"
+  )
+
+  options(
+    cranbrain.max_archive_entries = 20000,
+    cranbrain.max_extracted_mb = 0.000001
+  )
+  expect_error(
+    cran_check_tarball(tarball, formal = FALSE),
+    "extracted tarball"
+  )
+})
+
+test_that("invalid archive limit options fail clearly", {
+  path <- make_package()
+  tarball <- make_tarball(path)
+  on.exit(unlink(c(path, tarball), recursive = TRUE), add = TRUE)
+
+  old <- options(cranbrain.max_archive_entries = 0)
+  on.exit(options(old), add = TRUE)
+  expect_error(
+    cran_check_tarball(tarball, formal = FALSE),
+    "must be one positive number"
+  )
 })

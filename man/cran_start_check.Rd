@@ -12,7 +12,8 @@ cran_start_check(
   target,
   formal = TRUE,
   as_cran = TRUE,
-  include_checklist = TRUE
+  include_checklist = TRUE,
+  suppressions_from = NULL
 )
 
 cran_poll_check(handle, log_lines = 50L)
@@ -34,6 +35,13 @@ background process.}
 
 \item{include_checklist}{Include manual checklist items in the knowledge
 report.}
+
+\item{suppressions_from}{Where to find a \code{.cranbrain} suppression file for
+the knowledge checks, since the file is normally \code{.Rbuildignore}d and
+therefore absent from the tarball. Accepts a \code{.cranbrain} file path or a
+directory containing one. The default, \code{NULL}, looks for a \code{.cranbrain}
+file next to the tarball. A suppression file already inside the tarball
+is never overridden.}
 
 \item{handle}{A handle returned by \code{\link[=cran_start_check]{cran_start_check()}}.}
 

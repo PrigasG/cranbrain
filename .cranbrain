@@ -1,0 +1,11 @@
+Rule: CB-CODE-003
+File: R/ci.R
+Reason: cat() here is the CI gate's summary and annotation output; it is the
+  function's purpose, runs under Rscript in CI, and the findings themselves
+  are returned invisibly for programmatic use.
+
+Rule: POL-NET-002
+File: tests/testthat/test-new-rules.R
+Evidence: fetch_bad <- function() download.file('http://example.com/d.zip'
+Reason: This is an intentional insecure-download test fixture used to verify
+  that POL-NET-002 detects the exact pattern it is designed to report.

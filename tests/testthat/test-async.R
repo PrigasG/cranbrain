@@ -129,3 +129,27 @@ test_that("worker failures surface an error message", {
   expect_match(info$error, "tarball")
   expect_error(cran_collect_check(handle), "failed")
 })
+
+test_that("archive limits propagate to the background worker", {
+  skip_if_no_async()
+  path <- make_package()
+  tarball <- make_tarball(path)
+  on.exit(unlink(c(path, tarball), recursive = TRUE), add = TRUE)
+  old <- options(cranbrain.max_archive_entries = 1)
+  on.exit(options(old), add = TRUE)
+
+  handle <- cran_start_check(
+    tarball,
+    formal = FALSE,
+    include_checklist = FALSE
+  )
+  deadline <- Sys.time() + 60
+  info <- cran_poll_check(handle)
+  while (identical(info$status, "running") && Sys.time() < deadline) {
+    Sys.sleep(0.25)
+    info <- cran_poll_check(handle)
+  }
+  expect_identical(info$status, "failed")
+  expect_match(info$error, "configured limit")
+  expect_error(cran_collect_check(handle), "configured limit")
+})

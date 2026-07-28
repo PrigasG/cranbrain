@@ -10,7 +10,8 @@ cran_check_tarball(
   as_cran = TRUE,
   include_checklist = TRUE,
   workspace = NULL,
-  progress = NULL
+  progress = NULL,
+  suppressions_from = NULL
 )
 }
 \arguments{
@@ -30,6 +31,13 @@ Used by the asynchronous backend; most callers should leave it \code{NULL}.}
 \item{progress}{Optional function called with a single phase string
 (\code{"extracting"}, \code{"knowledge"}, \code{"formal"}, \code{"done"}) as the check
 advances. Used by the asynchronous backend.}
+
+\item{suppressions_from}{Where to find a \code{.cranbrain} suppression file for
+the knowledge checks, since the file is normally \code{.Rbuildignore}d and
+therefore absent from the tarball. Accepts a \code{.cranbrain} file path or a
+directory containing one. The default, \code{NULL}, looks for a \code{.cranbrain}
+file next to the tarball. A suppression file already inside the tarball
+is never overridden.}
 }
 \value{
 A \code{cranbrain_tarball_result} list containing package metadata, the

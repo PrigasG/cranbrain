@@ -58,6 +58,12 @@ cb_report_json <- function(report) {
       fix = cb_json_scalar(row$fix),
       source = cb_json_scalar(row$source)
     )
+    if ("last_verified" %in% names(row)) {
+      fields <- c(
+        fields,
+        last_verified = cb_json_scalar(row$last_verified)
+      )
+    }
     if ("authority" %in% names(row)) {
       fields <- c(fields, authority = cb_json_scalar(row$authority))
     }
@@ -95,11 +101,44 @@ cb_report_json <- function(report) {
     indent = "  "
   )
 
+  # Schema v2: the suppression table (active, expired/invalid, and stale
+  # entries) ships with the report so the audit trail is machine-readable.
+  suppressions <- attr(report, "suppressions")
+  stale <- attr(report, "stale_suppressions")
+  suppression_json <- if (is.null(suppressions) || !nrow(suppressions)) {
+    "[]"
+  } else {
+    is_stale <- rep(FALSE, nrow(suppressions))
+    if (!is.null(stale) && nrow(stale)) {
+      key <- function(d) {
+        paste(d$rule, d$file, d$evidence, d$reason, sep = "\r")
+      }
+      is_stale <- key(suppressions) %in% key(stale) & suppressions$active
+    }
+    rows <- vapply(seq_len(nrow(suppressions)), function(i) {
+      row <- suppressions[i, , drop = FALSE]
+      cb_json_object(
+        c(
+          rule = cb_json_scalar(row$rule),
+          file = cb_json_scalar(row$file),
+          evidence = cb_json_scalar(row$evidence),
+          reason = cb_json_scalar(row$reason),
+          expires = cb_json_scalar(row$expires),
+          expired = cb_json_scalar(row$expired %||% FALSE),
+          active = cb_json_scalar(row$active),
+          stale = cb_json_scalar(is_stale[[i]])
+        ),
+        indent = "    "
+      )
+    }, character(1L))
+    paste0("[\n", paste(rows, collapse = ",\n"), "\n  ]")
+  }
+
   checked_at <- attr(report, "checked_at")
   paste0(
     "{\n",
     "  \"generator\": \"cranbrain\",\n",
-    "  \"schema_version\": 1,\n",
+    "  \"schema_version\": 2,\n",
     "  \"package\": ", cb_json_scalar(attr(report, "package_name") %||% NA), ",\n",
     "  \"version\": ", cb_json_scalar(attr(report, "package_version") %||% NA), ",\n",
     "  \"checked_at\": ",
@@ -107,6 +146,7 @@ cb_report_json <- function(report) {
       if (is.null(checked_at)) NA else format(checked_at, "%Y-%m-%dT%H:%M:%S%z")
     ), ",\n",
     "  \"counts\": ", sub("^\\s+", "", counts_object), ",\n",
+    "  \"suppressions\": ", suppression_json, ",\n",
     "  \"findings\": ", findings_array, "\n",
     "}"
   )
@@ -191,6 +231,11 @@ cb_report_markdown <- function(report) {
       ),
       "",
       paste0("Source: ", report$source[[i]]),
+      if ("last_verified" %in% names(report)) {
+        paste0("Source last verified: ", report$last_verified[[i]])
+      } else {
+        NULL
+      },
       ""
     )
   }
@@ -203,7 +248,9 @@ cb_report_markdown <- function(report) {
 #' continuous integration artifacts. The JSON output uses a stable
 #' `schema_version` and includes each finding's dismissal guidance and
 #' suppression disposition, so downstream tooling can distinguish active
-#' findings from reviewed ones.
+#' findings from reviewed ones. The packaged JSON Schema is available from
+#' `system.file("schema", "cranbrain-report-v2.schema.json",
+#' package = "cranbrain")`.
 #'
 #' @param report A report returned by [cran_check()].
 #' @param file Output file path.

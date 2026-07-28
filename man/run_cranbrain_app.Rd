@@ -4,11 +4,25 @@
 \alias{run_cranbrain_app}
 \title{Launch the cranbrain Shiny app}
 \usage{
-run_cranbrain_app(max_upload_mb = 200, ...)
+run_cranbrain_app(
+  max_upload_mb = 200,
+  max_check_seconds = Inf,
+  max_archive_entries = 20000,
+  max_extracted_mb = 1000,
+  ...
+)
 }
 \arguments{
 \item{max_upload_mb}{Maximum Shiny upload size in megabytes. The previous
 \code{shiny.maxRequestSize} option is restored when the app exits.}
+
+\item{max_check_seconds}{Maximum elapsed time for one hosted check. Use
+\code{Inf} for no automatic timeout.}
+
+\item{max_archive_entries}{Maximum number of entries accepted in an
+uploaded source archive.}
+
+\item{max_extracted_mb}{Maximum total extracted archive size in megabytes.}
 
 \item{...}{Arguments passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
 }
@@ -23,6 +37,9 @@ tarball or directory, reviewing knowledge-based findings, and running
 }
 \details{
 Requires the suggested \pkg{shiny} and \pkg{callr} packages.
+When \code{options(cranbrain.hosted = TRUE)} is set, the interface accepts
+uploaded tarballs for static knowledge checks only; formal checks and
+server-local paths are disabled.
 }
 \examples{
 if (interactive()) {

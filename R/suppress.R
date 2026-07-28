@@ -30,8 +30,8 @@ cb_normalize_ws <- function(x) {
 #'
 #' @param path Path to a package source directory.
 #' @return A data frame with one row per suppression and columns `rule`,
-#'   `file`, `evidence`, `reason`, `expires`, and `active`. Returns a zero-row
-#'   data frame when no suppression file exists.
+#'   `file`, `evidence`, `reason`, `expires`, `expired`, and `active`. Returns
+#'   a zero-row data frame when no suppression file exists.
 #' @examples
 #' suppressions <- cran_suppressions(system.file(package = "cranbrain"))
 #' nrow(suppressions)
@@ -43,6 +43,7 @@ cran_suppressions <- function(path = ".") {
     evidence = character(),
     reason = character(),
     expires = character(),
+    expired = logical(),
     active = logical(),
     stringsAsFactors = FALSE
   )
@@ -105,6 +106,7 @@ cran_suppressions <- function(path = ".") {
     )
   }
 
+  out$expired <- expired
   out$active <- !invalid & !expired
   out
 }

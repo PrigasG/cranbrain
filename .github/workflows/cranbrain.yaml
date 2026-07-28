@@ -24,8 +24,29 @@ jobs:
       - name: Run cranbrain
         shell: Rscript {0}
         run: |
-          cranbrain::cran_check_ci(
-            path = ".",
-            fail_on = "error",
-            annotations = "github"
+          report <- tryCatch(
+            cranbrain::cran_check_ci(
+              path = ".",
+              fail_on = "error",
+              annotations = "github"
+            ),
+            error = function(e) {
+              if (!inherits(e, "cranbrain_ci_failure")) stop(e)
+              e
+            }
           )
+          # Write the JSON report whether or not the gate failed, then
+          # re-signal the failure so the job status is preserved.
+          if (inherits(report, "cranbrain_ci_failure")) {
+            full <- cranbrain::cran_check(".", include_checklist = TRUE)
+            cranbrain::write_cran_report(full, "cranbrain-report.json")
+            stop(report)
+          }
+          cranbrain::write_cran_report(report, "cranbrain-report.json")
+      - name: Upload cranbrain report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cranbrain-report
+          path: cranbrain-report.json
+          if-no-files-found: ignore

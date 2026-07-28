@@ -143,6 +143,75 @@ test_that("stale suppressions are reported via an attribute", {
   expect_identical(stale$rule, "CB-CODE-009")
 })
 
+test_that("tarball checks pick up a .cranbrain file beside the tarball", {
+  path <- make_package()
+  writeLines(
+    "bad <- function() print('progress')",
+    file.path(path, "R", "bad.R")
+  )
+  tarball <- make_tarball(path)
+  on.exit(unlink(c(path, tarball), recursive = TRUE), add = TRUE)
+  writeLines(
+    c(
+      "Rule: CB-CODE-003",
+      "Reason: Reviewed; sits beside the tarball."
+    ),
+    file.path(dirname(tarball), ".cranbrain")
+  )
+  on.exit(unlink(file.path(dirname(tarball), ".cranbrain")), add = TRUE)
+
+  result <- cran_check_tarball(tarball, formal = FALSE,
+                               include_checklist = FALSE)
+  finding <- result$knowledge[
+    result$knowledge$rule_id == "CB-CODE-003", , drop = FALSE
+  ]
+  expect_true(nrow(finding) >= 1L)
+  expect_true(all(finding$suppressed))
+})
+
+test_that("suppressions_from accepts a file or directory and validates", {
+  path <- make_package()
+  writeLines(
+    "bad <- function() print('progress')",
+    file.path(path, "R", "bad.R")
+  )
+  tarball <- make_tarball(path)
+  on.exit(unlink(c(path, tarball), recursive = TRUE), add = TRUE)
+
+  store <- tempfile("suppressions-")
+  dir.create(store)
+  on.exit(unlink(store, recursive = TRUE), add = TRUE)
+  writeLines(
+    c(
+      "Rule: CB-CODE-003",
+      "Reason: Reviewed; stored in a separate directory."
+    ),
+    file.path(store, ".cranbrain")
+  )
+
+  for (from in list(store, file.path(store, ".cranbrain"))) {
+    result <- cran_check_tarball(
+      tarball,
+      formal = FALSE,
+      include_checklist = FALSE,
+      suppressions_from = from
+    )
+    finding <- result$knowledge[
+      result$knowledge$rule_id == "CB-CODE-003", , drop = FALSE
+    ]
+    expect_true(all(finding$suppressed))
+  }
+
+  expect_error(
+    cran_check_tarball(
+      tarball,
+      formal = FALSE,
+      suppressions_from = file.path(store, "missing")
+    ),
+    "No .cranbrain"
+  )
+})
+
 test_that("print hides suppressed findings but reports their count", {
   path <- make_package()
   on.exit(unlink(path, recursive = TRUE), add = TRUE)

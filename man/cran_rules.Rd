@@ -8,8 +8,8 @@ cran_rules()
 }
 \value{
 A data frame with one row per rule and columns describing its ID,
-category, severity, checking mode, authority, source, and recommended
-action.
+category, severity, checking mode, authority, source, verification date,
+and recommended action.
 }
 \description{
 Returns the rule registry used by \code{\link[=cran_check]{cran_check()}}. The \code{mode} column
@@ -17,7 +17,8 @@ distinguishes automated checks, heuristic review flags, and checklist-only
 guidance. The \code{authority} column records where each rule comes from:
 \code{"cookbook"} for the CRAN Cookbook, \code{"cran-policy"} for the CRAN Repository
 Policy, and \code{"wre"} for Writing R Extensions. Rule IDs are stable and carry
-a matching prefix (\verb{CB-}, \verb{POL-}, \verb{WRE-}).
+a matching prefix (\verb{CB-}, \verb{POL-}, \verb{WRE-}). \code{last_verified} records the date
+on which the packaged interpretation was last compared with its authority.
 }
 \examples{
 rules <- cran_rules()

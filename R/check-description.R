@@ -67,5 +67,37 @@ cb_check_description <- function(path) {
     )
   }
 
+  findings[[length(findings) + 1L]] <- cb_check_mit_license(path, license)
+
   cb_bind(findings)
+}
+
+# CB-DESC-007: with 'MIT + file LICENSE', CRAN expects the LICENSE file to
+# hold only the two template fields, not the full license text.
+cb_check_mit_license <- function(path, license) {
+  if (!grepl("^MIT\\s*\\+\\s*file\\s+LICEN[CS]E$", license, ignore.case = TRUE)) {
+    return(cb_empty_findings())
+  }
+  license_path <- Find(
+    file.exists,
+    file.path(path, c("LICENSE", "LICENCE"))
+  )
+  if (is.null(license_path)) return(cb_empty_findings())
+
+  lines <- cb_read_lines(license_path)
+  content <- lines[nzchar(trimws(lines))]
+  conforming <- length(content) == 2L &&
+    grepl("^YEAR:\\s*[0-9]{4}", content[[1L]]) &&
+    grepl("^COPYRIGHT HOLDER:\\s*\\S", content[[2L]])
+  if (conforming) return(cb_empty_findings())
+
+  cb_finding(
+    "CB-DESC-007", basename(license_path), NA_integer_,
+    paste(utils::head(content, 2L), collapse = " | "),
+    paste0(
+      "The LICENSE file should contain exactly two lines, 'YEAR:' and ",
+      "'COPYRIGHT HOLDER:'; a full license text here is a common ",
+      "submission problem."
+    )
+  )
 }

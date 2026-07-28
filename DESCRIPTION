@@ -1,6 +1,6 @@
 Package: cranbrain
 Title: Knowledge-Based Preflight Checks for CRAN Submissions
-Version: 0.0.1
+Version: 0.1.0
 Authors@R: 
     person("George", "Arthur", email = "prigasgenthian48@gmail.com",
            role = c("aut", "cre"))

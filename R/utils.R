@@ -123,6 +123,7 @@ cb_finding <- function(rule_id, file = NA_character_, line = NA_integer_,
     message = message %||% rule$title,
     fix = rule$fix,
     source = rule$source,
+    last_verified = rule$last_verified,
     stringsAsFactors = FALSE
   )
 }
@@ -317,32 +318,35 @@ cb_startup_hook_lines <- function(lines) {
   )
 }
 
-cb_console_exclusion_lines <- function(lines) {
-  unique(c(
-    cb_startup_hook_lines(lines),
-    cb_function_block_lines(
-      lines,
-      "^\\s*cran_check_ci\\s*(?:<-|=)\\s*function\\b"
-    )
-  ))
-}
-
 cb_restored_state_lines <- function(lines) {
+  state_call <- "\\b(?:options|par|setwd|Sys\\.setLanguage)\\s*\\("
   restoration <- grep(
-    "\\bon\\.exit\\s*\\([^\\n]*(?:options|par|setwd)\\s*\\(",
+    paste0("\\bon\\.exit\\s*\\([^\\n]*", state_call),
     lines,
     perl = TRUE
   )
   if (!length(restoration)) return(integer())
   restored <- restoration
   for (line in restoration) {
-    candidates <- seq.int(max(1L, line - 2L), line - 1L)
-    changed <- candidates[grepl(
-      "\\b(?:options|par|setwd)\\s*\\(",
-      lines[candidates],
-      perl = TRUE
-    )]
-    restored <- c(restored, changed)
+    if (line <= 1L) next
+    balance <- 0L
+    candidates <- rev(seq.int(max(1L, line - 50L), line - 1L))
+    for (candidate in candidates) {
+      text <- lines[[candidate]]
+      if (!nzchar(trimws(text)) || grepl("^\\s*#", text)) next
+      opens <- gregexpr("(", text, fixed = TRUE)[[1L]]
+      closes <- gregexpr(")", text, fixed = TRUE)[[1L]]
+      n_open <- if (opens[[1L]] == -1L) 0L else length(opens)
+      n_close <- if (closes[[1L]] == -1L) 0L else length(closes)
+      balance <- balance + n_close - n_open
+      if (grepl(state_call, text, perl = TRUE) && balance <= 0L) {
+        restored <- c(restored, candidate)
+        break
+      }
+      # Once the immediately preceding complete expression is reached, do
+      # not exempt an older, unrelated state change.
+      if (balance <= 0L) break
+    }
   }
   unique(restored)
 }

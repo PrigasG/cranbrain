@@ -1252,58 +1252,64 @@
   },
   "files": {
     ".Rbuildignore": {
-      "checksum": "17f847933966777e7397760158d3dc05"
+      "checksum": "711f6079175777b88f86a3d104fa9860"
     },
     "app.R": {
-      "checksum": "06d6c8fea77ed4dd7da4e236aff39083"
+      "checksum": "4e9bf7d18a28170900d1cf5c0b0739f4"
     },
     "DESCRIPTION": {
-      "checksum": "d35608e6a16b6f8004bf40e9f1fda6b7"
+      "checksum": "1bf1e4956310f7b8c7187db321db3665"
+    },
+    "inst/coverage/cran-cookbook.csv": {
+      "checksum": "5a7e97a3974a764c989131b250eee1f4"
     },
     "inst/cranbrain-app/app.R": {
-      "checksum": "c0432dfcbf8397fc2b45d35b4f12a3d0"
+      "checksum": "f9d898d96cf0573c0444e55ebc552d2d"
+    },
+    "inst/schema/cranbrain-report-v2.schema.json": {
+      "checksum": "6fbe3ee2932ce12b49ddfec827a780d7"
     },
     "LICENSE": {
-      "checksum": "5e8510babb2024d279d3efb7b6d1c688"
+      "checksum": "f66ea7ceacdd89e853e0fbe3f0f84783"
     },
     "NAMESPACE": {
       "checksum": "54b44dfbb808c28108e41a7761e875c9"
     },
     "R/app.R": {
-      "checksum": "ad68f1c46d3127b9dd356bcaa7fd1990"
+      "checksum": "75742a9398e059727a57fd503af86671"
     },
     "R/async.R": {
-      "checksum": "38679d1b3843103e5ed2d3cda3e08b37"
+      "checksum": "02378b8aa52100e2b52c796c6bcb97f2"
     },
     "R/check-code.R": {
-      "checksum": "2bdd5a99f163d8caf8715b99cf83d467"
+      "checksum": "17b863b3f40afba66b8a18e4696dccdf"
     },
     "R/check-description.R": {
-      "checksum": "d979d50b5d87d185b7fafbd6f0420225"
+      "checksum": "f389f96022a58b4940fc28fed357428e"
     },
     "R/check-docs.R": {
-      "checksum": "c0e20bfaee0c4bc4a360d4e55b15059e"
+      "checksum": "dd52b19837e7556ff740268d621d803c"
     },
     "R/check.R": {
-      "checksum": "d70832d299f244161e159f47b452e713"
+      "checksum": "0b7b8c6b14cddcce5c276f15d28912c3"
     },
     "R/ci.R": {
       "checksum": "9780abaca5311ccc905b778a87684550"
     },
     "R/report.R": {
-      "checksum": "35a6aa3197ea2dfbdea44de85cbf007b"
+      "checksum": "a8b9eead32b5492c501130535d9e527c"
     },
     "R/rules.R": {
-      "checksum": "e776b6d5f94abc46c21779d84f8dd697"
+      "checksum": "0f0a7550a0e975d9acdfb85ab77c8549"
     },
     "R/suppress.R": {
-      "checksum": "8e1192fa20ec8486b407aea9b64c5167"
+      "checksum": "dd4d5c9b94d283715394d070afce4df0"
     },
     "R/tarball.R": {
-      "checksum": "05d8db434cd56c49c805e7d24f94c6ec"
+      "checksum": "f09be404a9535a98ecd7b03ad89998e1"
     },
     "R/utils.R": {
-      "checksum": "76d746e95c422ea8dfb5fe77d24ef0e6"
+      "checksum": "c1d2a5a46866d61fbdb37b0efcaea35a"
     }
   },
   "users": null
