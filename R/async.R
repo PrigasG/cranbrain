@@ -33,7 +33,12 @@ cb_read_phase <- function(workspace) {
 # arguments; results and errors are written to files because process pipes can
 # fill and block the child.
 cb_async_worker <- function(target, formal, as_cran, include_checklist,
-                            workspace) {
+                            workspace, suppressions_from = NULL,
+                            archive_limits = NULL) {
+  if (length(archive_limits)) {
+    old_limits <- options(archive_limits)
+    on.exit(options(old_limits), add = TRUE)
+  }
   writeLines("starting", file.path(workspace, "phase"), useBytes = TRUE)
   notify <- function(phase) {
     writeLines(phase, file.path(workspace, "phase"), useBytes = TRUE)
@@ -60,7 +65,8 @@ cb_async_worker <- function(target, formal, as_cran, include_checklist,
         as_cran = as_cran,
         include_checklist = include_checklist,
         workspace = workspace,
-        progress = notify
+        progress = notify,
+        suppressions_from = suppressions_from
       )
       if (!is.null(source_knowledge)) {
         checked$knowledge <- source_knowledge
@@ -86,7 +92,9 @@ cb_async_worker <- function(target, formal, as_cran, include_checklist,
 }
 
 cb_async_launcher <- function(target, formal, as_cran, include_checklist,
-                              workspace, source_root = NULL) {
+                              workspace, source_root = NULL,
+                              suppressions_from = NULL,
+                              archive_limits = NULL) {
   if (!is.null(source_root)) {
     pkgload::load_all(source_root, quiet = TRUE)
   } else if (!requireNamespace("cranbrain", quietly = TRUE)) {
@@ -98,7 +106,9 @@ cb_async_launcher <- function(target, formal, as_cran, include_checklist,
     formal = formal,
     as_cran = as_cran,
     include_checklist = include_checklist,
-    workspace = workspace
+    workspace = workspace,
+    suppressions_from = suppressions_from,
+    archive_limits = archive_limits
   )
 }
 
@@ -128,7 +138,8 @@ cb_async_launcher <- function(target, formal, as_cran, include_checklist,
 #' @seealso [cran_poll_check()], [cran_cancel_check()], [cran_collect_check()]
 #' @export
 cran_start_check <- function(target, formal = TRUE, as_cran = TRUE,
-                             include_checklist = TRUE) {
+                             include_checklist = TRUE,
+                             suppressions_from = NULL) {
   cb_require_callr()
   if (length(target) != 1L || is.na(target) ||
       (!file.exists(target) && !dir.exists(target))) {
@@ -159,6 +170,17 @@ cran_start_check <- function(target, formal = TRUE, as_cran = TRUE,
       )
     }
   }
+  archive_limits <- list(
+    cranbrain.max_archive_mb = cb_archive_limit(
+      "cranbrain.max_archive_mb", 500
+    ),
+    cranbrain.max_archive_entries = cb_archive_limit(
+      "cranbrain.max_archive_entries", 20000
+    ),
+    cranbrain.max_extracted_mb = cb_archive_limit(
+      "cranbrain.max_extracted_mb", 1000
+    )
+  )
 
   process <- tryCatch(
     callr::r_bg(
@@ -169,7 +191,9 @@ cran_start_check <- function(target, formal = TRUE, as_cran = TRUE,
         as_cran = isTRUE(as_cran),
         include_checklist = isTRUE(include_checklist),
         workspace = workspace,
-        source_root = source_root
+        source_root = source_root,
+        suppressions_from = suppressions_from,
+        archive_limits = archive_limits
       ),
       stdout = paths$stdout,
       stderr = paths$stderr,

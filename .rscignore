@@ -1,6 +1,9 @@
 .git
+.gitattributes
 .github
+.cranbrain
 .Rproj.user
+_pkgdown.yml
 check-*
 *.Rcheck
 *.tar.gz
@@ -8,9 +11,14 @@ docs
 tests
 vignettes
 man
+inst/coverage
+inst/schema
 Dockerfile
 .dockerignore
 docker-run.R
 deploy
-cran-comments.md
+CONTRIBUTING.md
+LICENSE.md
+NEWS.md
+README.md
 cranbrain.Rproj

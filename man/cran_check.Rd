@@ -26,8 +26,8 @@ them.}
 }
 \value{
 A \code{cranbrain_report} data frame. Each row contains a rule ID,
-severity, source location, evidence, explanation, suggested fix, and source
-URL.
+severity, source location, evidence, explanation, suggested fix, source
+URL, and the date on which the rule was last verified.
 
 \code{x}, invisibly.
 }

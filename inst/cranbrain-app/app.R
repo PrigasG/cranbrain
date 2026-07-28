@@ -4,6 +4,19 @@
 # be cancelled.
 
 cb_app_hosted <- isTRUE(getOption("cranbrain.hosted", FALSE))
+cb_app_timeout <- getOption(
+  "cranbrain.max_check_seconds",
+  if (cb_app_hosted) 120 else Inf
+)
+if (length(cb_app_timeout) != 1L || is.na(cb_app_timeout) ||
+    !is.numeric(cb_app_timeout) || cb_app_timeout <= 0) {
+  cb_app_timeout <- if (cb_app_hosted) 120 else Inf
+}
+
+cb_app_upload_label <- function() {
+  bytes <- getOption("shiny.maxRequestSize", 5 * 1024^2)
+  sprintf("Upload .tar.gz (up to %d MB)", max(1L, bytes %/% 1024^2))
+}
 
 cb_app_badge_class <- function(status) {
   switch(
@@ -84,42 +97,54 @@ shiny::shinyApp(
           shiny::h4("Choose a package"),
           shiny::fileInput(
             "tarball_upload",
-            "Upload .tar.gz (up to 200 MB)",
+            cb_app_upload_label(),
             accept = c(".gz", ".tar.gz")
           ),
-          shiny::textInput(
-            "local_path",
-            "Or enter a server/local tarball or package directory",
-            placeholder = "C:/packages/mypackage_0.1.0.tar.gz or C:/dev/mypackage"
-          ),
-          shiny::checkboxInput(
-            "formal",
-            "Run formal R CMD check",
-            value = !cb_app_hosted
-          ),
-          shiny::checkboxInput(
-            "as_cran",
-            "Use --as-cran",
-            value = TRUE
-          ),
+          if (!cb_app_hosted) {
+            shiny::textInput(
+              "local_path",
+              "Or enter a local tarball or package directory",
+              placeholder = paste0(
+                "C:/packages/mypackage_0.1.0.tar.gz or ",
+                "C:/dev/mypackage"
+              )
+            )
+          },
+          if (!cb_app_hosted) {
+            shiny::checkboxInput(
+              "formal",
+              "Run formal R CMD check",
+              value = TRUE
+            )
+          },
+          if (!cb_app_hosted) {
+            shiny::checkboxInput(
+              "as_cran",
+              "Use --as-cran",
+              value = TRUE
+            )
+          },
           shiny::checkboxInput(
             "checklist",
             "Include manual checklist rules",
             value = TRUE
           ),
-          shiny::div(
-            class = "cran-warning",
-            shiny::strong("Security notice: "),
-            "Building and formally checking a package executes its code. ",
-            "Only check sources you trust."
-          ),
+          if (!cb_app_hosted) {
+            shiny::div(
+              class = "cran-warning",
+              shiny::strong("Security notice: "),
+              "Building and formally checking a package executes its code. ",
+              "Only check sources you trust."
+            )
+          },
           if (cb_app_hosted) {
             shiny::div(
               class = "alert alert-info",
               shiny::strong("Hosted mode: "),
-              "uploaded-package dependencies are not installed automatically. ",
-              "Knowledge checks work normally; formal checks may report ",
-              "dependencies missing from the host image."
+              "uploads receive static knowledge checks only. Formal checks ",
+              "and server-local paths are disabled because package checks ",
+              "execute code. Uploads and temporary results are deleted when ",
+              "the session ends."
             )
           },
           shiny::uiOutput("run_controls"),
@@ -204,7 +229,12 @@ shiny::shinyApp(
         return(list(path = upload$datapath, name = upload$name,
                     uploaded = TRUE))
       }
-      path <- trimws(input$local_path)
+      if (cb_app_hosted) {
+        return(list(path = "", name = "", uploaded = FALSE))
+      }
+      local_path <- input$local_path
+      if (is.null(local_path)) local_path <- ""
+      path <- trimws(local_path)
       list(path = path, name = basename(path), uploaded = FALSE)
     })
 
@@ -213,10 +243,14 @@ shiny::shinyApp(
       selected <- selected_target()
       path <- selected$path
       if (!nzchar(path) || (!file.exists(path) && !dir.exists(path))) {
-        failure(paste0(
-          "Choose an uploaded tarball or enter an existing local tarball ",
-          "or package directory."
-        ))
+        failure(if (cb_app_hosted) {
+          "Choose an uploaded source tarball."
+        } else {
+          paste0(
+            "Choose an uploaded tarball or enter an existing local tarball ",
+            "or package directory."
+          )
+        })
         state("failed")
         return()
       }
@@ -234,8 +268,8 @@ shiny::shinyApp(
       started <- tryCatch(
         cranbrain::cran_start_check(
           path,
-          formal = isTRUE(input$formal),
-          as_cran = isTRUE(input$as_cran),
+          formal = if (cb_app_hosted) FALSE else isTRUE(input$formal),
+          as_cran = if (cb_app_hosted) FALSE else isTRUE(input$as_cran),
           include_checklist = isTRUE(input$checklist)
         ),
         error = function(e) {
@@ -273,6 +307,21 @@ shiny::shinyApp(
       shiny::invalidateLater(1000, session)
       info <- cranbrain::cran_poll_check(h, log_lines = 500L)
       poll(info)
+      elapsed_seconds <- as.numeric(info$elapsed, units = "secs")
+      if (identical(info$status, "running") &&
+          is.finite(cb_app_timeout) &&
+          elapsed_seconds > cb_app_timeout) {
+        try(cranbrain::cran_cancel_check(h), silent = TRUE)
+        cleanup_workspace(h)
+        cleanup_upload()
+        handle(NULL)
+        failure(sprintf(
+          "The hosted check exceeded its %d-second time limit.",
+          as.integer(cb_app_timeout)
+        ))
+        state("failed")
+        return()
+      }
       if (identical(info$status, "running")) return()
 
       if (identical(info$status, "done")) {
@@ -353,7 +402,11 @@ shiny::shinyApp(
           sprintf("Phase: %s. Elapsed: %s.", phase, elapsed),
           shiny::div(
             class = "cb-muted",
-            "The live R CMD build/check log streams in the Check log tab."
+            if (cb_app_hosted) {
+              "The static scan runs in a cancellable background process."
+            } else {
+              "The live R CMD build/check log streams in the Check log tab."
+            }
           )
         ))
       }
@@ -374,8 +427,14 @@ shiny::shinyApp(
       if (is.null(checked)) {
         return(shiny::div(
           shiny::strong("Ready. "),
-          "Upload a source tarball, or enter the path of a local tarball ",
-          "or package source directory."
+          if (cb_app_hosted) {
+            "Upload a source tarball for a static knowledge check."
+          } else {
+            paste0(
+              "Upload a source tarball, or enter the path of a local ",
+              "tarball or package source directory."
+            )
+          }
         ))
       }
       shiny::div(
@@ -458,7 +517,15 @@ shiny::shinyApp(
           sprintf(" (%d)", nrow(group)),
           shiny::span(
             class = "cb-muted",
-            paste0("  [", first$authority, "]")
+            paste0(
+              "  [", first$authority,
+              if ("last_verified" %in% names(first)) {
+                paste0(", verified ", first$last_verified)
+              } else {
+                ""
+              },
+              "]"
+            )
           )
         ),
         shiny::p(class = "cb-muted", first$message),

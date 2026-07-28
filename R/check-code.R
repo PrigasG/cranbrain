@@ -30,7 +30,7 @@ cb_check_code <- function(path, files) {
       strip_r_literals = TRUE,
       exclude_print_methods = TRUE,
       exclude_pattern = "\\b(?:capture\\.output|writeLines)\\s*\\(",
-      exclude_lines_fn = cb_console_exclusion_lines
+      exclude_lines_fn = cb_startup_hook_lines
     ),
     cb_line_hits(
       package_r, path,
@@ -143,6 +143,29 @@ cb_check_code <- function(path, files) {
     "POL-NET-001",
     "This appears to access an internet resource; confirm it fails gracefully with an informative message when the resource is unavailable.",
     strip_r_literals = TRUE
+  )
+
+  # POL-NET-002: downloads must use a secure mechanism. Literals are kept
+  # because the insecure URL lives inside the string; localhost is excluded.
+  findings[[length(findings) + 1L]] <- cb_line_hits(
+    check_context, path,
+    "\\b(?:download\\.file|url|curl_download|curl_fetch_\\w+|GET|POST|req_perform)\\s*\\([^)]*[\"']http://",
+    "POL-NET-002",
+    "This download uses plain http://; CRAN policy requires secure download mechanisms for software and data.",
+    exclude_pattern = "http://(?:localhost|127\\.0\\.0\\.1)"
+  )
+
+  # WRE-CODE-003: hard-coded absolute paths, restricted to executable package
+  # code (R/) so example strings, fixtures, and docs do not create noise.
+  # Literals are kept because the path itself is the evidence; URL-bearing
+  # lines are excluded.
+  package_r_dir <- files[grepl("(^|/)R/.*\\.[Rr]$", rel)]
+  findings[[length(findings) + 1L]] <- cb_line_hits(
+    package_r_dir, path,
+    "[\"'](?:[A-Za-z]:[\\\\/]|/home/|/Users/)",
+    "WRE-CODE-003",
+    "Package code contains a hard-coded absolute path; use system.file(), tempdir(), tools::R_user_dir(), or an argument instead.",
+    exclude_pattern = "https?://"
   )
 
   cb_bind(findings)

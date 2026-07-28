@@ -1,6 +1,6 @@
 ^cranbrain\.Rproj$
 ^\.Rproj\.user$
-^cran-comments\.md$
+^\.gitattributes$
 ^README\.Rmd$
 ^\.github$
 ^cranbrain\.Rcheck$
@@ -20,3 +20,4 @@
 ^pkgdown$
 ^.*-cranbrain-report\.(md|json)$
 ^cranbrain-report\..*$
+^LICENSE\.md$

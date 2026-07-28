@@ -11,8 +11,8 @@ cran_suppressions(path = ".")
 }
 \value{
 A data frame with one row per suppression and columns \code{rule},
-\code{file}, \code{evidence}, \code{reason}, \code{expires}, and \code{active}. Returns a zero-row
-data frame when no suppression file exists.
+\code{file}, \code{evidence}, \code{reason}, \code{expires}, \code{expired}, and \code{active}. Returns
+a zero-row data frame when no suppression file exists.
 }
 \description{
 Reads \code{.cranbrain}, a Debian Control Format (DCF) file at the package root

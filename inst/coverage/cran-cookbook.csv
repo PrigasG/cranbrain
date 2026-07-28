@@ -1,0 +1,25 @@
+chapter,section,rule_ids,implementation
+general,Description Length,CB-GEN-001,automated
+general,Structuring of Examples,CB-GEN-002,automated
+general,Package Size,CB-GEN-003,automated
+general,Communicating with CRAN,CB-GEN-004,checklist
+documentation,Missing value tags in Rd files,CB-DOC-001,automated
+documentation,Repeated manual issues when using roxygen2,CB-DOC-002,heuristic
+documentation,Overall check time,CB-DOC-003,checklist
+code,T or F instead of TRUE or FALSE,CB-CODE-001,automated
+code,Setting a specific seed,CB-CODE-002,automated
+code,Using print or cat,CB-CODE-003,heuristic
+code,Changing options graphical parameters or working directory,CB-CODE-004,heuristic
+code,Writing to the home filespace,CB-CODE-005,heuristic
+code,Leaving files in the temporary directory,CB-CODE-006,checklist
+code,Writing to the GlobalEnv,CB-CODE-007,automated
+code,Calling installed.packages,CB-CODE-008,automated
+code,Setting options warn to a negative value,CB-CODE-009,automated
+code,Installing software,CB-CODE-010,automated
+code,Using more than two cores,CB-CODE-011,heuristic
+description,Formatting software names,CB-DESC-001,checklist
+description,Explaining acronyms,CB-DESC-002,checklist
+description,LICENSE files,CB-DESC-003|CB-DESC-007,automated
+description,Title case,CB-DESC-004,automated
+description,Using Authors at R,CB-DESC-005,automated
+description,References,CB-DESC-006,checklist

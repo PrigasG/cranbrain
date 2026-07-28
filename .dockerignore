@@ -7,5 +7,4 @@ check-*
 docs
 tests
 vignettes
-cran-comments.md
 cranbrain.Rproj

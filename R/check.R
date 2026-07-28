@@ -13,8 +13,8 @@
 #'   them.
 #'
 #' @return A `cranbrain_report` data frame. Each row contains a rule ID,
-#' severity, source location, evidence, explanation, suggested fix, and source
-#' URL.
+#' severity, source location, evidence, explanation, suggested fix, source
+#' URL, and the date on which the rule was last verified.
 #' @examples
 #' pkg <- tempfile("demo-pkg-")
 #' dir.create(file.path(pkg, "R"), recursive = TRUE)
@@ -145,19 +145,52 @@ print.cranbrain_report <- function(x, ...) {
     cat(suppressed_count, "finding(s) suppressed by .cranbrain are hidden.\n")
   }
   cat("\n")
-  for (i in seq_len(nrow(x))) {
-    location <- x$file[[i]]
-    if (!is.na(x$line[[i]])) location <- paste0(location, ":", x$line[[i]])
-    if (is.na(location) || !nzchar(location)) location <- "package"
+
+  # Group findings by rule, status, and dismissal guidance so a repeated
+  # idiom (say, 16 test-file superassignments) prints as one block with a
+  # count, while rows of the same rule with different severity or dismissal
+  # (e.g. CB-CODE-007 errors vs review flags) stay separate.
+  shown_locations <- 3L
+  group_key <- paste(
+    x$rule_id,
+    cb_display_status(x$severity, x$mode),
+    x$can_dismiss,
+    sep = "\r"
+  )
+  order_first <- tapply(seq_len(nrow(x)), group_key, min)
+  keys <- names(sort(order_first))
+  for (key in keys) {
+    group <- x[group_key == key, , drop = FALSE]
+    first <- group[1L, , drop = FALSE]
+    status <- toupper(cb_display_status(first$severity, first$mode))
+    header <- sprintf("[%s] %s", status, first$rule_id)
+    if (nrow(group) > 1L) {
+      header <- sprintf("%s (%d locations)", header, nrow(group))
+    }
+    cat(header, "\n  ", first$message, "\n", sep = "")
+    show <- utils::head(seq_len(nrow(group)), shown_locations)
+    for (i in show) {
+      location <- group$file[[i]]
+      if (!is.na(group$line[[i]])) {
+        location <- paste0(location, ":", group$line[[i]])
+      }
+      if (is.na(location) || !nzchar(location)) location <- "package"
+      evidence <- group$evidence[[i]]
+      cat("    ", location, sep = "")
+      if (!is.na(evidence) && nzchar(evidence)) {
+        cat("  ", evidence, sep = "")
+      }
+      cat("\n")
+    }
+    if (nrow(group) > shown_locations) {
+      cat(sprintf("    ... and %d more\n", nrow(group) - shown_locations))
+    }
     cat(sprintf(
-      "[%s] %s %s\n  %s\n  Can dismiss: %s\n  Reason: %s\n  %s: %s\n\n",
-      toupper(cb_display_status(x$severity[[i]], x$mode[[i]])),
-      x$rule_id[[i]], location,
-      x$message[[i]],
-      x$can_dismiss[[i]],
-      x$dismiss_reason[[i]],
-      cb_action_label(x$severity[[i]], x$mode[[i]]),
-      x$fix[[i]]
+      "  Can dismiss: %s\n  Reason: %s\n  %s: %s\n\n",
+      first$can_dismiss,
+      first$dismiss_reason,
+      cb_action_label(first$severity, first$mode),
+      first$fix
     ))
   }
   invisible(full)

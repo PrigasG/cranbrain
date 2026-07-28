@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prigasg.github.io/cranbrain/schema/cranbrain-report-v2.schema.json",
+  "title": "cranbrain report schema v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generator",
+    "schema_version",
+    "package",
+    "version",
+    "checked_at",
+    "counts",
+    "suppressions",
+    "findings"
+  ],
+  "properties": {
+    "generator": {
+      "const": "cranbrain"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "package": {
+      "type": ["string", "null"]
+    },
+    "version": {
+      "type": ["string", "null"]
+    },
+    "checked_at": {
+      "type": ["string", "null"]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error", "warning", "review", "checklist", "suppressed"],
+      "properties": {
+        "error": {"type": "integer", "minimum": 0},
+        "warning": {"type": "integer", "minimum": 0},
+        "review": {"type": "integer", "minimum": 0},
+        "checklist": {"type": "integer", "minimum": 0},
+        "suppressed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "suppressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "file",
+          "evidence",
+          "reason",
+          "expires",
+          "expired",
+          "active",
+          "stale"
+        ],
+        "properties": {
+          "rule": {"type": ["string", "null"]},
+          "file": {"type": ["string", "null"]},
+          "evidence": {"type": ["string", "null"]},
+          "reason": {"type": ["string", "null"]},
+          "expires": {"type": ["string", "null"]},
+          "expired": {"type": "boolean"},
+          "active": {"type": "boolean"},
+          "stale": {"type": "boolean"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "status",
+          "severity",
+          "mode",
+          "category",
+          "title",
+          "file",
+          "line",
+          "evidence",
+          "message",
+          "fix",
+          "source",
+          "last_verified",
+          "authority",
+          "can_dismiss",
+          "dismiss_reason",
+          "suppressed",
+          "suppression_reason"
+        ],
+        "properties": {
+          "rule_id": {"type": "string"},
+          "status": {
+            "enum": ["error", "warning", "review", "checklist"]
+          },
+          "severity": {
+            "enum": ["error", "warning", "review"]
+          },
+          "mode": {
+            "enum": ["automated", "heuristic", "checklist"]
+          },
+          "category": {"type": "string"},
+          "title": {"type": "string"},
+          "file": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"], "minimum": 1},
+          "evidence": {"type": ["string", "null"]},
+          "message": {"type": "string"},
+          "fix": {"type": "string"},
+          "source": {"type": "string", "format": "uri"},
+          "last_verified": {"type": "string", "format": "date"},
+          "authority": {
+            "enum": ["cookbook", "cran-policy", "wre"]
+          },
+          "can_dismiss": {"type": "string"},
+          "dismiss_reason": {"type": "string"},
+          "suppressed": {"type": "boolean"},
+          "suppression_reason": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
