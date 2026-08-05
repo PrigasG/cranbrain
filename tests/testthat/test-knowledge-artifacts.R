@@ -23,6 +23,34 @@ test_that("Cookbook coverage maps every packaged Cookbook rule", {
   expect_setequal(mapped, cookbook)
 })
 
+test_that("Repository Policy coverage maps every packaged policy rule", {
+  coverage_path <- system.file(
+    "coverage", "cran-policy.csv", package = "cranbrain"
+  )
+  expect_true(nzchar(coverage_path))
+  coverage <- utils::read.csv(
+    coverage_path,
+    stringsAsFactors = FALSE,
+    check.names = FALSE
+  )
+  expect_named(
+    coverage,
+    c("section", "requirement", "rule_ids", "implementation")
+  )
+  expect_identical(
+    anyDuplicated(paste(coverage$section, coverage$requirement)),
+    0L
+  )
+  expect_true(all(coverage$implementation %in%
+                    c("automated", "heuristic", "checklist")))
+
+  mapped <- unique(unlist(strsplit(coverage$rule_ids, "|", fixed = TRUE)))
+  rules <- cran_rules()
+  policy <- rules$id[rules$authority == "cran-policy"]
+  expect_setequal(intersect(mapped, policy), policy)
+  expect_true(all(mapped %in% rules$id))
+})
+
 test_that("report schema v2 is valid JSON and matches report metadata", {
   skip_if_not_installed("jsonlite")
   schema_path <- system.file(

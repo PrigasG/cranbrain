@@ -5,7 +5,7 @@
 .DS_Store
 .quarto
 docs
-check-*
+/check-*
 *.Rcheck
 *.tar.gz
 *-cranbrain-report.md

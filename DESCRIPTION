@@ -6,10 +6,11 @@ Authors@R:
            role = c("aut", "cre"))
 Description: Runs transparent, knowledge-based checks for common issues found
     during CRAN package review. Rules are derived from the CRAN Cookbook and
-    return evidence, source locations, explanations, and suggested fixes before
-    a package is submitted. The package complements 'R CMD check' and links
-    findings to their source guidance
-    <https://contributor.r-project.org/cran-cookbook/>.
+    CRAN Repository Policy, and return evidence, source locations,
+    explanations, and suggested fixes before a package is submitted. The
+    package complements 'R CMD check' and links findings to the Cookbook
+    <https://contributor.r-project.org/cran-cookbook/> and Repository Policy
+    <https://cran.r-project.org/web/packages/policies.html>.
 License: MIT + file LICENSE
 URL: https://github.com/PrigasG/cranbrain, https://prigasg.github.io/cranbrain/
 BugReports: https://github.com/PrigasG/cranbrain/issues

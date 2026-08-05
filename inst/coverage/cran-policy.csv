@@ -1,0 +1,44 @@
+section,requirement,rule_ids,implementation
+Preamble,"Package is non-trivial and publication quality",POL-GEN-001,checklist
+Preamble,"CRAN correspondence uses designated channels and plain ASCII text",POL-COMM-001,checklist
+Source packages,"Copyright authorship licenses and trademarks are clear",POL-IP-001,checklist
+Source packages,"One human maintainer has a working email address",POL-DESC-001,automated
+Source packages,"DESCRIPTION citations use author-year and durable identifiers",POL-DESC-002,checklist
+Source packages,"Source tarball contains no binary executable code",POL-CODE-002,automated
+Source packages,"Convertible source and perpetual distribution rights exist for all components",POL-LIC-001,checklist
+Source packages,"Package is portable across major R platforms",POL-PORT-001,checklist
+Source packages,"Package name does not conflict with CRAN archives or Bioconductor",POL-NAME-001,checklist
+Source packages,"Strong dependencies use standard repositories and optional dependencies are conditional",POL-DEP-001,checklist
+Source packages,"Dependencies use current releases and strict dependencies are not orphaned",POL-DEP-002,checklist
+Source packages,"Maintainer monitors check results and resolves errors warnings and significant notes",POL-SUB-002|POL-SUB-003,checklist
+Source packages,"Package data documentation and tarball are kept reasonably small",CB-GEN-003,automated
+Source packages,"Checks minimize CPU time and use at most two cores",CB-DOC-003|CB-CODE-011,heuristic
+Source packages,"Internet resources fail gracefully when unavailable or changed",POL-NET-001,heuristic
+Source packages,"External libraries are found or built portably from fixed source versions",POL-LIC-001|POL-PORT-001,checklist
+Source packages,"Package code does not terminate the R process",POL-CODE-003,automated
+Source packages,"Package does not tamper with loaded code or namespaces",POL-CODE-004,automated
+Source packages,"Package does not write outside approved temporary or managed user directories by default",CB-CODE-005|CB-CODE-006,heuristic
+Source packages,"Session-level environment changes are restored",POL-CODE-001|CB-CODE-004,heuristic
+Source packages,"Package does not modify the global environment",CB-CODE-007,automated
+Source packages,"Examples and tests do not leave external software running",POL-CODE-005,heuristic
+Source packages,"Session information is not transmitted without confirmation",POL-PRIV-001,checklist
+Source packages,"Bundled and displayed content remains professional and non-divisive",POL-CONTENT-001,checklist
+Source packages,"Only documented public APIs are used",POL-CODE-006,automated
+Source packages,"Stack checks compiler diagnostics and diagnostic symbols remain enabled",POL-CODE-007,checklist
+Source packages,"SSL and TLS verification is not circumvented",POL-SEC-001,automated
+Source packages,"External requests are minimized and rate-limit failures are avoided",POL-NET-004,checklist
+Source packages,"Installation downloads are fixed-version secure and given sufficient timeout",POL-NET-005,checklist
+Source packages,"Disruptive changes are coordinated with CRAN and downstream maintainers",POL-CHANGE-001,checklist
+Source packages,"Software and data downloads use secure mechanisms and adequate timeouts",POL-NET-002|POL-NET-003,automated
+Binary packages,"Maintainers submit source while CRAN builds eligible portable binaries",POL-BIN-001,checklist
+Submission,"Upload is a correctly named source tarball produced by R CMD build",POL-SUB-001,checklist
+Submission,"Exact tarball passes R CMD check --as-cran with current R-devel or an explained alternative",POL-SUB-002,checklist
+Submission,"Warnings significant notes and special treatment are explained",POL-SUB-003,checklist
+Submission,"Reverse dependencies are checked before an update",POL-SUB-004,checklist
+Submission,"A changed submitter maintainer or email address is explained and confirmed",POL-SUB-005,checklist
+Submission,"No duplicate submission is made while an upload is pending",POL-SUB-006,checklist
+Submission,"Submission uses the web form confirmation flow and the package is not emailed",POL-SUB-007,checklist
+Re-submission,"Prior feedback is addressed in the form comment and the version is increased",POL-RESUB-001,checklist
+Re-submission,"Updates are responsibly spaced and the CRAN check page is current",POL-RESUB-002,checklist
+Re-submission,"macOS arm64 or M1mac issues are checked with macbuilder",POL-RESUB-003,checklist
+Re-submission,"Affected downstream maintainers receive advance notice of breaking API changes",POL-RESUB-004,checklist

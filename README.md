@@ -164,7 +164,8 @@ static text matching cannot prove whether surrounding code is safe.
 
 Every rule links to the exact authoritative section and carries a
 `last_verified` date. The packaged coverage matrix is installed at
-`coverage/cran-cookbook.csv`, and JSON reports conform to the versioned schema
+`coverage/cran-cookbook.csv` and `coverage/cran-policy.csv`. JSON reports
+conform to the versioned schema
 at `schema/cranbrain-report-v2.schema.json`.
 
 ## How cranbrain differs from other check tools

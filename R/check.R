@@ -1,8 +1,8 @@
 #' Run knowledge-based CRAN preflight checks
 #'
 #' Scans an R package for common submission issues described in the CRAN
-#' Cookbook. This complements, rather than replaces, `R CMD check`, win-builder,
-#' and human review.
+#' Cookbook and CRAN Repository Policy. This complements, rather than replaces,
+#' `R CMD check`, win-builder, and human review.
 #'
 #' @param path Path to an R package source directory.
 #' @param include_checklist If `TRUE`, append checklist-only rules that require
@@ -48,6 +48,7 @@ cran_check <- function(path = ".", include_checklist = FALSE,
     cb_check_description(path),
     cb_check_docs(path, files),
     cb_check_code(path, files),
+    cb_check_policy(path, files),
     cb_check_size(path, files)
   ))
 

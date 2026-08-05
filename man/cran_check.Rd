@@ -33,8 +33,8 @@ URL, and the date on which the rule was last verified.
 }
 \description{
 Scans an R package for common submission issues described in the CRAN
-Cookbook. This complements, rather than replaces, \verb{R CMD check}, win-builder,
-and human review.
+Cookbook and CRAN Repository Policy. This complements, rather than replaces,
+\verb{R CMD check}, win-builder, and human review.
 }
 \examples{
 pkg <- tempfile("demo-pkg-")

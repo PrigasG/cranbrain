@@ -69,3 +69,9 @@ First feature-complete preview release.
 * Every rule links to an exact source section and records `last_verified`.
 * A packaged CRAN Cookbook coverage matrix and JSON Schema for report schema
   v2 make the knowledge and machine-readable output auditable.
+* The complete CRAN Repository Policy is now represented by a separate
+  coverage matrix. Directly testable requirements cover maintainer identity,
+  bundled binaries, process termination, namespace mutation, unsupported APIs,
+  external viewers, and disabled TLS verification; contextual submission,
+  licensing, dependency, reverse-dependency, and resubmission duties remain
+  explicitly labelled reviewer checklists.
