@@ -27,9 +27,9 @@ designed so that adding one is a small, reviewable change.
 5.  **Add tests** covering at least one true positive and one legitimate
     usage that must NOT be flagged. The false-positive test matters more
     than the detection test.
-6.  **Update coverage** in `inst/coverage/cran-cookbook.csv` when the
-    rule maps to the CRAN Cookbook. The table must continue to cover
-    every `CB-` rule.
+6.  **Update coverage** in `inst/coverage/cran-cookbook.csv` or
+    `inst/coverage/cran-policy.csv` for the relevant authority. The
+    tables must continue to cover every `CB-` and `POL-` rule.
 
 ## Ground rules
 

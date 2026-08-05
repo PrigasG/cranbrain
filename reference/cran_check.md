@@ -1,8 +1,8 @@
 # Run knowledge-based CRAN preflight checks
 
 Scans an R package for common submission issues described in the CRAN
-Cookbook. This complements, rather than replaces, `R CMD check`,
-win-builder, and human review.
+Cookbook and CRAN Repository Policy. This complements, rather than
+replaces, `R CMD check`, win-builder, and human review.
 
 ## Usage
 
