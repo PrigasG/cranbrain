@@ -77,6 +77,13 @@ cran_rules <- function() {
       "Put relevant explanations in submission comments and copy cran-submissions@r-project.org when emailing about a submission."
     ),
     cb_rule(
+      "CB-GEN-005", "documentation",
+      "Examples should not contain commented-out code",
+      "review", "heuristic", "cookbook",
+      paste0(general, "#structuring-of-examples"),
+      "Remove disabled code from examples. Replace it with a small executable toy example; use \\donttest{} only when an example takes more than about five seconds."
+    ),
+    cb_rule(
       "CB-DOC-001", "documentation",
       "Function manuals require a value section",
       "error", "automated", "cookbook",

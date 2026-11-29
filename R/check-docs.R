@@ -3,6 +3,8 @@ cb_check_docs <- function(path, files) {
   rd <- files[tolower(tools::file_ext(files)) == "rd"]
 
   if (length(rd)) {
+    findings[[length(findings) + 1L]] <- cb_check_commented_examples(rd, path)
+
     missing_value <- lapply(rd, function(file) {
       lines <- cb_read_lines(file)
       text <- paste(lines, collapse = "\n")
@@ -66,4 +68,52 @@ cb_check_docs <- function(path, files) {
   )
 
   cb_bind(findings)
+}
+
+# Heuristic check for disabled R code inside Rd \examples{} blocks. Ordinary
+# prose comments remain valid; candidates need a code-like prefix such as an
+# assignment, function call, control structure, or namespace-qualified call.
+cb_check_commented_examples <- function(files, root) {
+  hits <- lapply(files, function(file) {
+    lines <- cb_read_lines(file)
+    start <- grep("\\\\examples\\s*\\{", lines, perl = TRUE)
+    if (!length(start)) return(NULL)
+    candidates <- integer()
+    for (block_start in start) {
+      balance <- 1L
+      active <- FALSE
+      for (i in seq.int(block_start, length(lines))) {
+        line <- lines[[i]]
+        if (i == block_start) {
+          pos <- regexpr("\\\\examples\\s*\\{", line, perl = TRUE)[[1L]]
+          line <- substring(line, pos + attr(regexpr("\\\\examples\\s*\\{", line, perl = TRUE), "match.length"))
+        }
+        # Braces escaped with a backslash are Rd text, not block delimiters.
+        structural <- gsub("\\\\[{}]", " ", line, perl = TRUE)
+        opens <- gregexpr("\\{", structural, perl = TRUE)[[1L]]
+        closes <- gregexpr("\\}", structural, perl = TRUE)[[1L]]
+        n_open <- if (opens[[1L]] < 0L) 0L else length(opens)
+        n_close <- if (closes[[1L]] < 0L) 0L else length(closes)
+        balance <- balance + n_open - n_close
+        active <- TRUE
+        if (active && grepl("^\\s*#\\s*\\S", line)) {
+          code <- sub("^\\s*#\\s*", "", line)
+          code_like <- grepl(
+            "^(?:[[:alpha:]_.][[:alnum:]_.]*\\s*(?:<-|=(?!=))|(?:if|for|while|repeat|function)\\s*\\(|[[:alpha:]_.][[:alnum:]_.]*(?:::|\\$|\\s*\\())",
+            code,
+            perl = TRUE
+          )
+          if (code_like) candidates <- c(candidates, i)
+        }
+        if (active && balance <= 0L && i > block_start) break
+      }
+    }
+    if (!length(candidates)) return(NULL)
+    do.call(rbind, lapply(candidates, function(i) cb_finding(
+      "CB-GEN-005", cb_rel_path(file, root), i,
+      trimws(lines[[i]]),
+      "This line looks like disabled code inside an Rd example. CRAN asks packages to remove commented-out example code and provide executable examples."
+    )))
+  })
+  cb_bind(hits)
 }

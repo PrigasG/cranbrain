@@ -1,6 +1,7 @@
 chapter,section,rule_ids,implementation
 general,Description Length,CB-GEN-001,automated
 general,Structuring of Examples,CB-GEN-002,automated
+general,Commented-out code in examples,CB-GEN-005,heuristic
 general,Package Size,CB-GEN-003,automated
 general,Communicating with CRAN,CB-GEN-004,checklist
 documentation,Missing value tags in Rd files,CB-DOC-001,automated

@@ -16,6 +16,8 @@ First feature-complete preview release.
   (`WRE-CODE-003`), and MIT LICENSE template validation (`CB-DESC-007`).
 * An informational `\dontrun{}` usage ratio accompanies per-line example
   findings; no policy threshold is asserted.
+* Commented-out R code inside Rd `\examples{}` blocks is flagged for review,
+  while explanatory prose comments remain allowed.
 * Fewer false positives: literals and comments are stripped before matching,
   `print()` methods and startup hooks are excluded from console-output
   checks, state changes restored with an adjacent `on.exit()` are not

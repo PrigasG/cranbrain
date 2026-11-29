@@ -157,8 +157,8 @@ checks after two minutes.
 Use `cranbrain::cran_rules()` to inspect the registry: CRAN Cookbook guidance
 (General, Documentation, Code, and DESCRIPTION issues) plus policy-backed
 rules such as graceful failure for internet resources, startup messages via
-`packageStartupMessage()`, and `library()`/`require()` inside package
-functions. Rules marked `checklist` are knowledge that still needs human
+`packageStartupMessage()`, `library()`/`require()` inside package functions,
+and commented-out code in Rd examples. Rules marked `checklist` are knowledge that still needs human
 judgment. Rules marked `heuristic` intentionally ask for review because
 static text matching cannot prove whether surrounding code is safe.
 

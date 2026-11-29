@@ -198,6 +198,32 @@ test_that("hard-coded absolute paths are flagged only in R/ code", {
   expect_true(all(finding$file == "R/paths.R"))
 })
 
+test_that("commented-out code in Rd examples is flagged, prose is allowed", {
+  path <- make_package()
+  on.exit(unlink(path, recursive = TRUE), add = TRUE)
+  dir.create(file.path(path, "man"))
+  writeLines(
+    c(
+      "\\name{demo}",
+      "\\title{Demo}",
+      "\\description{Demo function.}",
+      "\\usage{demo()}",
+      "\\examples{",
+      "# This explains the example.",
+      "# x <- 1",
+      "print('active')",
+      "}"
+    ),
+    file.path(path, "man", "demo.Rd")
+  )
+
+  report <- cran_check(path)
+  finding <- report[report$rule_id == "CB-GEN-005", , drop = FALSE]
+  expect_equal(nrow(finding), 1L)
+  expect_identical(finding$line, 7L)
+  expect_identical(finding$mode, "heuristic")
+})
+
 test_that("the dontrun ratio is reported as informational review", {
   path <- make_package()
   on.exit(unlink(path, recursive = TRUE), add = TRUE)
