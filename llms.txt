@@ -171,12 +171,12 @@ Use
 to inspect the registry: CRAN Cookbook guidance (General, Documentation,
 Code, and DESCRIPTION issues) plus policy-backed rules such as graceful
 failure for internet resources, startup messages via
-[`packageStartupMessage()`](https://rdrr.io/r/base/message.html), and
+[`packageStartupMessage()`](https://rdrr.io/r/base/message.html),
 [`library()`](https://rdrr.io/r/base/library.html)/[`require()`](https://rdrr.io/r/base/library.html)
-inside package functions. Rules marked `checklist` are knowledge that
-still needs human judgment. Rules marked `heuristic` intentionally ask
-for review because static text matching cannot prove whether surrounding
-code is safe.
+inside package functions, and commented-out code in Rd examples. Rules
+marked `checklist` are knowledge that still needs human judgment. Rules
+marked `heuristic` intentionally ask for review because static text
+matching cannot prove whether surrounding code is safe.
 
 Every rule links to the exact authoritative section and carries a
 `last_verified` date. The packaged coverage matrix is installed at
